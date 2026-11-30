@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>University of Oregon majors: pay × AI-era usefulness</title>
+<style>
+  :root{
+    --bg:#f6f3ea; --ink:#1d1d1b; --ink2:#5f5d57; --ink3:#8d8a82; --grid:#e3ded1; --axis:#55534d;
+    --q-hu:#008a17; --q-lu:#257de0; --q-hx:#f2a600; --q-lx:#ec4647; --accent:#b8322f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"DejaVu Sans","Verdana",system-ui,sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:28px 32px 40px}
+  h1{font-size:44px;margin:0;letter-spacing:-.5px;font-weight:800}
+  .sub{color:var(--ink2);font-size:16px;margin:6px 0 0}
+  .rule{width:110px;height:3px;background:var(--accent);margin:14px 0 6px;border-radius:2px}
+  .controls{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:12px 0 4px;font-size:13px;color:var(--ink2)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .sizekey{display:inline-flex;align-items:flex-end;gap:10px}
+  .sizekey svg{overflow:visible}
+  input[type=search]{font:inherit;padding:6px 10px;border:1px solid #cfc9ba;border-radius:6px;background:#fffdf7;min-width:220px}
+  svg#chart{width:100%;height:auto;display:block}
+  .bub{cursor:pointer;transition:opacity .15s}
+  .bub circle{stroke:var(--bg);stroke-width:2}
+  .bub.new circle{fill:none!important;stroke-dasharray:3 3;stroke-width:1.8}
+  .lbl{font-size:12.5px;font-weight:700;fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round}
+  .lbl.sm{font-size:10.5px;font-weight:600}
+  .dim{opacity:.18}
+  .tip{position:fixed;pointer-events:none;background:#1d1d1b;color:#f6f3ea;padding:10px 12px;border-radius:8px;font-size:12.5px;line-height:1.45;max-width:300px;box-shadow:0 6px 20px rgba(0,0,0,.2);display:none;z-index:5}
+  .tip b{font-size:14px}
+  .tip .k{color:#bdb8aa}
+  .foot{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--grid);margin-top:10px;padding-top:10px;font-size:11.5px;color:var(--ink3);line-height:1.6}
+  details{margin-top:22px;font-size:13px}
+  summary{cursor:pointer;font-weight:700;color:var(--ink2)}
+  table{border-collapse:collapse;width:100%;margin-top:10px;font-size:12.5px}
+  th,td{padding:5px 8px;border-bottom:1px solid var(--grid);text-align:left}
+  th{cursor:pointer;color:var(--ink2);font-weight:700;position:sticky;top:0;background:var(--bg)}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>University of Oregon majors</h1>
+  <p class="sub">All UO bachelor's majors · Early-career pay × AI-era career usefulness · Bubble size = bachelor's degrees UO awarded in 2024-25</p>
+  <div class="rule"></div>
+  <div class="controls">
+    <div class="legend">
+      <span><i class="sw" style="background:var(--q-hu)"></i>High paying &amp; useful</span>
+      <span><i class="sw" style="background:var(--q-lu)"></i>Low paying &amp; useful</span>
+      <span><i class="sw" style="background:var(--q-hx)"></i>High paying &amp; less useful</span>
+      <span><i class="sw" style="background:var(--q-lx)"></i>Low paying &amp; less useful</span>
+      <span><i class="sw" style="border:1.8px dashed #777"></i>New major, no grads yet</span>
+    </div>
+    <span class="sizekey" id="sizekey"></span>
+    <input type="search" id="q" placeholder="Find a major…" aria-label="Find a major">
+  </div>
+  <svg id="chart" viewBox="0 0 1440 1120" role="img" aria-label="Bubble chart of University of Oregon majors by early-career pay and AI-era usefulness"></svg>
+  <div class="foot">
+    <div>Pay: median annual earnings for U.S. bachelor's holders ages 22–27, by broad major field · NY Fed "Labor Market for Recent College Graduates," Feb 2026 update (ACS). Not UO-specific.<br>
+    † No exact NY Fed field: pay is the closest broader field (e.g. Human Physiology → misc. biological sciences). Horizontal midline = $58,000, the all-majors median.<br>
+    Bubble size: first-major bachelor's completions, UO, July 2024–June 2025 · IPEDS via NCES College Navigator. New majors with no graduates yet are drawn as dashed outlines.</div>
+    <div>Usefulness: editorial score / 100, adapted from the original chart's scale. It's an opinion, AI-era prospects included.</div>
+  </div>
+  <details>
+    <summary>Show the data table</summary>
+    <table id="tbl"><thead><tr><th data-k="name">Major</th><th data-k="school">School</th><th data-k="n">Grads 2024-25</th><th data-k="pay">Early-career pay</th><th data-k="cat">NY Fed field used</th><th data-k="use">Usefulness</th></tr></thead><tbody></tbody></table>
+  </details>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+// name, grads (IPEDS 2024-25 first-major bachelor's), pay (NY Fed early career), NY Fed field, proxy?, usefulness, school, new?
+const RAW = [
+ ["Business Administration",598,60000,"General business",0,68,"Business"],
+ ["Accounting",134,68000,"Accounting",0,72,"Business"],
+ ["Advertising",274,60000,"Advertising & public relations",0,42,"Journalism"],
+ ["Public Relations",150,60000,"Advertising & public relations",0,42,"Journalism"],
+ ["Journalism",124,49000,"Journalism",0,36,"Journalism"],
+ ["Media Studies",17,50000,"Mass media",0,34,"Journalism"],
+ ["Psychology",411,45000,"Psychology",0,56,"Arts & Sciences"],
+ ["General Social Science",262,45200,"General social sciences",0,46,"Arts & Sciences"],
+ ["Political Science",164,52000,"Political science",0,50,"Arts & Sciences"],
+ ["Economics",109,72000,"Economics",0,78,"Arts & Sciences"],
+ ["Sociology",81,49900,"Sociology",0,48,"Arts & Sciences"],
+ ["Anthropology",59,45000,"Anthropology",0,36,"Arts & Sciences"],
+ ["Geography",20,50000,"Geography",0,52,"Arts & Sciences"],
+ ["Spatial Data Science",10,50000,"Geography",1,70,"Arts & Sciences"],
+ ["Global Studies",49,64000,"International affairs",1,40,"Arts & Sciences"],
+ ["Human Physiology",203,46000,"Misc. biological sciences",1,72,"Arts & Sciences"],
+ ["Biology",86,45000,"Biology",0,62,"Arts & Sciences"],
+ ["Neuroscience",51,46000,"Misc. biological sciences",1,64,"Arts & Sciences"],
+ ["Biochemistry",36,52000,"Biochemistry",0,68,"Arts & Sciences"],
+ ["Marine Biology",35,46000,"Misc. biological sciences",1,50,"Arts & Sciences"],
+ ["Multidisciplinary Science",65,46000,"Misc. biological sciences",1,56,"Arts & Sciences"],
+ ["Computer Science",94,87000,"Computer science",0,82,"Arts & Sciences"],
+ ["Data Science",54,70000,"Mathematics",1,80,"Arts & Sciences"],
+ ["Mathematics",28,70000,"Mathematics",0,80,"Arts & Sciences"],
+ ["Math & Computer Science",7,87000,"Computer science",1,82,"Arts & Sciences"],
+ ["Physics",24,67000,"Physics",0,76,"Arts & Sciences"],
+ ["Chemistry",23,50000,"Chemistry",0,68,"Arts & Sciences"],
+ ["Earth Sciences",22,50000,"Earth sciences",0,60,"Arts & Sciences"],
+ ["Environmental Science",59,50000,"Environmental studies",1,58,"Arts & Sciences"],
+ ["Environmental Studies",119,50000,"Environmental studies",0,48,"Arts & Sciences"],
+ ["English",66,48000,"English language",0,34,"Arts & Sciences"],
+ ["History",58,47500,"History",0,36,"Arts & Sciences"],
+ ["Philosophy",28,52000,"Philosophy",0,40,"Arts & Sciences"],
+ ["Religious Studies",2,41600,"Theology & religion",1,26,"Arts & Sciences"],
+ ["Judaic Studies",1,41600,"Theology & religion",1,24,"Arts & Sciences"],
+ ["Humanities",6,45000,"Liberal arts",1,28,"Arts & Sciences"],
+ ["Classics",5,48000,"Foreign language",1,20,"Arts & Sciences"],
+ ["Comparative Literature",10,48000,"English language",1,24,"Arts & Sciences"],
+ ["Medieval Studies",1,47500,"History",1,18,"Arts & Sciences"],
+ ["Folklore & Public Culture",5,45000,"Liberal arts",1,22,"Arts & Sciences"],
+ ["Linguistics",20,48000,"Foreign language",1,40,"Arts & Sciences"],
+ ["Spanish",27,48000,"Foreign language",0,42,"Arts & Sciences"],
+ ["Japanese",14,48000,"Foreign language",0,30,"Arts & Sciences"],
+ ["Chinese",4,48000,"Foreign language",0,32,"Arts & Sciences"],
+ ["French",2,48000,"Foreign language",0,28,"Arts & Sciences"],
+ ["German",2,48000,"Foreign language",0,28,"Arts & Sciences"],
+ ["Italian",1,48000,"Foreign language",0,25,"Arts & Sciences"],
+ ["Romance Languages",3,48000,"Foreign language",0,29,"Arts & Sciences"],
+ ["Asian Studies",2,52000,"Ethnic studies",1,30,"Arts & Sciences"],
+ ["Latin American Studies",1,52000,"Ethnic studies",1,31,"Arts & Sciences"],
+ ["Russian & Eurasian Studies",1,52000,"Ethnic studies",1,29,"Arts & Sciences"],
+ ["Native American & Indigenous Studies",3,52000,"Ethnic studies",0,30,"Arts & Sciences"],
+ ["Ethnic Studies",9,52000,"Ethnic studies",0,30,"Arts & Sciences"],
+ ["Women's, Gender & Sexuality Studies",11,52000,"Ethnic studies",1,28,"Arts & Sciences"],
+ ["Cinema Studies",60,50000,"Mass media",1,34,"Arts & Sciences"],
+ ["Theater Arts",12,44000,"Performing arts",0,22,"Arts & Sciences"],
+ ["Communication Disorders & Sciences",39,50000,"Treatment therapy",1,80,"Education"],
+ ["Educational Foundations",104,45000,"General education",1,62,"Education"],
+ ["Family & Human Services",81,43000,"Social services",1,66,"Education"],
+ ["Planning, Public Policy & Mgmt",72,55000,"Public policy & law",1,56,"Design"],
+ ["Architecture",65,60000,"Architecture",0,74,"Design"],
+ ["Interior Architecture",13,60000,"Architecture",1,62,"Design"],
+ ["Landscape Architecture",14,60000,"Architecture",1,66,"Design"],
+ ["Environmental Design",12,60000,"Architecture",1,54,"Design"],
+ ["Product Design",33,50000,"Commercial art & graphic design",1,60,"Design"],
+ ["Art & Technology",62,50000,"Commercial art & graphic design",1,44,"Design"],
+ ["Art",85,45000,"Fine arts",0,28,"Design"],
+ ["Art History",11,45000,"Art history",0,24,"Design"],
+ ["Music",34,44000,"Performing arts",1,24,"Music & Dance"],
+ ["Music Performance",11,44000,"Performing arts",1,18,"Music & Dance"],
+ ["Jazz Studies",7,44000,"Performing arts",1,17,"Music & Dance"],
+ ["Music Composition",2,44000,"Performing arts",1,20,"Music & Dance"],
+ ["Music Education",16,48000,"Misc. education",1,60,"Music & Dance"],
+ ["Dance",12,44000,"Performing arts",0,19,"Music & Dance"],
+ // New majors: no 2024-25 graduates yet
+ ["Cybersecurity",0,87000,"Computer science",1,84,"Arts & Sciences",1],
+ ["Materials Science & Tech",0,60000,"Misc. physical sciences",1,66,"Arts & Sciences",1],
+ ["Child Behavioral Health",0,45000,"Psychology",1,62,"Education",1],
+ ["Popular Music",0,44000,"Performing arts",1,22,"Music & Dance",1],
+];
+const D = RAW.map(r=>({name:r[0],n:r[1],pay:r[2],cat:r[3],proxy:!!r[4],use:r[5],school:r[6],isNew:!!r[7]}));
+
+const W=1440,H=1120, M={l:70,r:40,t:60,b:70};
+const PMIN=40000,PMAX=92000,PMID=58000;
+const sx=u=>M.l+(u/100)*(W-M.l-M.r);
+const sy=p=>H-M.b-((p-PMIN)/(PMAX-PMIN))*(H-M.t-M.b);
+const RMAX=42, NMAX=600;
+const sr=d=>d.isNew?7:Math.max(3.2,Math.sqrt(d.n/NMAX)*RMAX);
+const quad=d=>d.use>=50?(d.pay>=PMID?"--q-hu":"--q-lu"):(d.pay>=PMID?"--q-hx":"--q-lx");
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const svg=document.getElementById('chart');
+const fmt=n=>"$"+Math.round(n/1000)+"k";
+
+// grid + axes
+const g0=el('g',{},svg);
+for(let p=40000;p<=90000;p+=10000){
+  el('line',{x1:M.l,x2:W-M.r,y1:sy(p),y2:sy(p),stroke:"var(--grid)","stroke-width":1},g0);
+  const t=el('text',{x:M.l-10,y:sy(p)+4,"text-anchor":"end","font-size":11,fill:"var(--ink3)"},g0);t.textContent=fmt(p);
+}
+for(let u=0;u<=100;u+=25){
+  const t=el('text',{x:sx(u),y:sy(PMID)+18,"text-anchor":"middle","font-size":10,fill:"var(--ink3)"},g0);t.textContent=u;
+  el('line',{x1:sx(u),x2:sx(u),y1:sy(PMID)-4,y2:sy(PMID)+4,stroke:"var(--axis)"},g0);
+}
+el('line',{x1:M.l,x2:W-M.r,y1:sy(PMID),y2:sy(PMID),stroke:"var(--axis)","stroke-width":1.4},g0);
+el('line',{x1:sx(50),x2:sx(50),y1:M.t,y2:H-M.b,stroke:"var(--axis)","stroke-width":1.4},g0);
+const T=(x,y,s,a)=>{const t=el('text',Object.assign({x,y},a),g0);t.textContent=s;return t;};
+T(sx(50)+10,M.t-14,"↑ High paying",{"font-size":22,"font-weight":800,fill:"var(--ink)"});
+T(sx(50)+10,H-M.b+46,"↓ Low paying",{"font-size":22,"font-weight":800,fill:"var(--ink)"});
+T(M.l,sy(PMID)-12,"← Less useful",{"font-size":24,"font-weight":800,fill:"#a8322f"});
+T(W-M.r,sy(PMID)-12,"Useful →",{"font-size":24,"font-weight":800,fill:"#1f5e3a","text-anchor":"end"});
+const ck={"font-size":11,"font-weight":700,fill:"var(--ink3)","letter-spacing":1.2};
+T(M.l,M.t-14,"HIGH PAYING & LESS USEFUL",ck);
+T(W-M.r,M.t-14,"HIGH PAYING & USEFUL",Object.assign({"text-anchor":"end"},ck));
+T(M.l,H-M.b+46,"LOW PAYING & LESS USEFUL",ck);
+T(W-M.r,H-M.b+46,"LOW PAYING & USEFUL",Object.assign({"text-anchor":"end"},ck));
+T(sx(52),sy(80500),"UO has no engineering school, so the majors that crowd this corner on",{"font-size":13,fill:"var(--ink3)","font-style":"italic"});
+T(sx(52),sy(80500)+18,"the national chart (computer, aerospace, chemical, electrical…) aren't offered here.",{"font-size":13,fill:"var(--ink3)","font-style":"italic"});
+T(sx(1),sy(PMID)+34,"midline = $58k all-majors median",{"font-size":10,fill:"var(--ink3)"});
+
+// layout: start at true position, relax collisions while pulling back toward target
+D.forEach((d,i)=>{d.tx=sx(d.use);d.ty=sy(d.pay);d.x=d.tx+Math.sin(i*12.9898)*1.5;d.y=d.ty+Math.cos(i*78.233)*1.5;d.r=sr(d);});
+for(let it=0;it<400;it++){
+  for(const d of D){d.x+=(d.tx-d.x)*0.04;d.y+=(d.ty-d.y)*0.04;}
+  for(let i=0;i<D.length;i++)for(let j=i+1;j<D.length;j++){
+    const a=D[i],b=D[j];let dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||0.01;const min=a.r+b.r+2.5;
+    if(dist<min){const k=(min-dist)/dist/2;const wa=b.r/(a.r+b.r),wb=a.r/(a.r+b.r);a.x-=dx*k*wa*2;a.y-=dy*k*wa*2;b.x+=dx*k*wb*2;b.y+=dy*k*wb*2;}
+  }
+}
+
+// bubbles
+const gB=el('g',{},svg), gL=el('g',{},svg);
+const sorted=[...D].sort((a,b)=>b.r-a.r);
+sorted.forEach(d=>{
+  const g=el('g',{class:"bub"+(d.isNew?" new":""),tabindex:0},gB);
+  const c=el('circle',{cx:d.x,cy:d.y,r:d.r},g);
+  c.style.fill=`var(${quad(d)})`; c.style.fillOpacity=.85;
+  if(d.isNew) c.style.stroke=`var(${quad(d)})`;
+  d.g=g;
+  g.addEventListener('mousemove',e=>showTip(e,d));
+  g.addEventListener('mouseleave',hideTip);
+  g.addEventListener('focus',()=>{const b=g.getBoundingClientRect();showTip({clientX:b.right,clientY:b.top},d);});
+  g.addEventListener('blur',hideTip);
+});
+
+// labels: greedy placement, biggest first; skip if no free spot (still on hover)
+const placed=[]; const meas=el('text',{class:"lbl",x:-999,y:-999},svg);
+function box(x,y,w,h){return{x,y,w,h};}
+function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+function hitsBubble(bx,self){for(const o of D){if(o===self)continue;const cx=Math.max(bx.x,Math.min(o.x,bx.x+bx.w)),cy=Math.max(bx.y,Math.min(o.y,bx.y+bx.h));if(Math.hypot(o.x-cx,o.y-cy)<o.r+1)return true;}return false;}
+const chartBox={x:M.l,y:M.t,w:W-M.l-M.r,h:H-M.t-M.b};
+const axisBoxes=[box(sx(50)-2,M.t,4,H-M.t-M.b),box(M.l,sy(PMID)-2,W-M.l-M.r,4),box(M.l,sy(PMID)-34,170,24),box(W-M.r-130,sy(PMID)-34,130,24),box(sx(1),sy(PMID)+8,200,30)];
+const label=(d)=>{
+  const small=d.r<8; const name=d.name+(d.proxy?" †":"")+(d.isNew?" (new)":"");
+  meas.setAttribute('class','lbl'+(small?' sm':'')); meas.textContent=name;
+  const bb=meas.getBBox(); const w=bb.width, h=small?12:15, pad=4;
+  const cands=[
+    [d.x+d.r+pad, d.y-h/2,'start'],[d.x-d.r-pad-w, d.y-h/2,'end'],
+    [d.x-w/2, d.y-d.r-pad-h,'middle'],[d.x-w/2, d.y+d.r+pad,'middle'],
+    [d.x+d.r*0.7+pad, d.y-d.r*0.7-h,'start'],[d.x-d.r*0.7-pad-w, d.y-d.r*0.7-h,'end'],
+    [d.x+d.r*0.7+pad, d.y+d.r*0.7,'start'],[d.x-d.r*0.7-pad-w, d.y+d.r*0.7,'end']];
+  if(d.r>30 && w<d.r*1.8) cands.unshift([d.x-w/2,d.y-h/2,'inside']);
+  for(const [x,y,mode] of cands){
+    const b=box(x,y,w,h);
+    if(b.x<chartBox.x-60||b.x+b.w>chartBox.x+chartBox.w||b.y<chartBox.y||b.y+b.h>chartBox.y+chartBox.h)continue;
+    if(placed.some(p=>hit(p,b))||axisBoxes.some(p=>hit(p,b)))continue;
+    if(mode!=='inside'&&hitsBubble(b,d))continue;
+    placed.push(b);
+    const t=el('text',{class:'lbl'+(small?' sm':''),x:x,y:y+h-(small?2.5:3.5)},gL); t.textContent=name; d.lbl=t; return;
+  }
+  // fallback: farther out with a leader line
+  for(const dist of [18,30,44,60,78]){
+    for(let k=0;k<16;k++){
+      const ang=k*Math.PI/8, ex=d.x+Math.cos(ang)*(d.r+dist), ey=d.y+Math.sin(ang)*(d.r+dist);
+      const right=Math.cos(ang)>=0; const x=right?ex+2:ex-w-2, y=ey-h/2;
+      const b=box(x,y,w,h);
+      if(b.x<chartBox.x-60||b.x+b.w>chartBox.x+chartBox.w||b.y<chartBox.y||b.y+b.h>chartBox.y+chartBox.h)continue;
+      if(placed.some(p=>hit(p,b))||axisBoxes.some(p=>hit(p,b))||hitsBubble(b,d))continue;
+      placed.push(b);
+      el('line',{x1:d.x+Math.cos(ang)*(d.r+1),y1:d.y+Math.sin(ang)*(d.r+1),x2:ex,y2:ey,stroke:'#9a968c','stroke-width':0.8},gL);
+      const t=el('text',{class:'lbl'+(small?' sm':''),x:x,y:y+h-(small?2.5:3.5)},gL); t.textContent=name; d.lbl=t; return;
+    }
+  }
+};
+[...D].sort((a,b)=>(b.isNew?3:b.n)-(a.isNew?3:a.n)).forEach(label);
+meas.remove();
+
+// size key
+(function(){const k=document.getElementById('sizekey');const s=document.createElementNS(NS,'svg');s.setAttribute('width',190);s.setAttribute('height',56);
+ let x=6;[[25,"25"],[150,"150"],[600,"600 grads"]].forEach(([n,l])=>{const r=Math.sqrt(n/NMAX)*RMAX*0.55;el('circle',{cx:x+r,cy:52-r,r,fill:"none",stroke:"#8d8a82"},s);const t=el('text',{x:x+r,y:52-2*r-3,"text-anchor":"middle","font-size":10,fill:"#5f5d57"},s);t.textContent=l;x+=2*r+18;});
+ k.append("Size:",s);})();
+
+// tooltip
+const tip=document.getElementById('tip');
+function showTip(e,d){
+  tip.innerHTML=`<b>${d.name}</b> <span class="k">· ${d.school}</span><br>
+  ${d.isNew?'<span class="k">New major — no graduates in 2024-25 data</span>':`<span class="k">UO grads 2024-25:</span> ${d.n}`}<br>
+  <span class="k">Early-career pay:</span> $${d.pay.toLocaleString()}${d.proxy?' †':''}<br>
+  <span class="k">NY Fed field:</span> ${d.cat}<br>
+  <span class="k">Usefulness score:</span> ${d.use}/100`;
+  tip.style.display='block';
+  const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-10), y=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-10);
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+function hideTip(){tip.style.display='none';}
+
+// search
+document.getElementById('q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  D.forEach(d=>{const m=!q||d.name.toLowerCase().includes(q);d.g.classList.toggle('dim',!m);if(d.lbl)d.lbl.classList.toggle('dim',!m);});
+});
+
+// table
+const tb=document.querySelector('#tbl tbody');let sortK='n',sortDir=-1;
+function renderT(){const rows=[...D].sort((a,b)=>{const A=a[sortK],B=b[sortK];return (typeof A==='string'?A.localeCompare(B):A-B)*sortDir;});
+ tb.innerHTML=rows.map(d=>`<tr><td>${d.name}${d.proxy?' †':''}</td><td>${d.school}</td><td class="n">${d.isNew?'new':d.n}</td><td class="n">$${d.pay.toLocaleString()}</td><td>${d.cat}</td><td class="n">${d.use}</td></tr>`).join('');}
+document.querySelectorAll('#tbl th').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.k;sortDir=(sortK===k)?-sortDir:(k==='name'||k==='school'||k==='cat'?1:-1);sortK=k;renderT();}));
+renderT();
+</script>
+</body>
+</html>

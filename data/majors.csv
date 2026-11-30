@@ -1,0 +1,79 @@
+major,school,grads_2024_25,early_career_pay,nyfed_field,pay_is_proxy,usefulness_score,new_major
+Business Administration,Business,598,60000,General business,0,68,0
+Accounting,Business,134,68000,Accounting,0,72,0
+Advertising,Journalism,274,60000,Advertising & public relations,0,42,0
+Public Relations,Journalism,150,60000,Advertising & public relations,0,42,0
+Journalism,Journalism,124,49000,Journalism,0,36,0
+Media Studies,Journalism,17,50000,Mass media,0,34,0
+Psychology,Arts & Sciences,411,45000,Psychology,0,56,0
+General Social Science,Arts & Sciences,262,45200,General social sciences,0,46,0
+Political Science,Arts & Sciences,164,52000,Political science,0,50,0
+Economics,Arts & Sciences,109,72000,Economics,0,78,0
+Sociology,Arts & Sciences,81,49900,Sociology,0,48,0
+Anthropology,Arts & Sciences,59,45000,Anthropology,0,36,0
+Geography,Arts & Sciences,20,50000,Geography,0,52,0
+Spatial Data Science,Arts & Sciences,10,50000,Geography,1,70,0
+Global Studies,Arts & Sciences,49,64000,International affairs,1,40,0
+Human Physiology,Arts & Sciences,203,46000,Misc. biological sciences,1,72,0
+Biology,Arts & Sciences,86,45000,Biology,0,62,0
+Neuroscience,Arts & Sciences,51,46000,Misc. biological sciences,1,64,0
+Biochemistry,Arts & Sciences,36,52000,Biochemistry,0,68,0
+Marine Biology,Arts & Sciences,35,46000,Misc. biological sciences,1,50,0
+Multidisciplinary Science,Arts & Sciences,65,46000,Misc. biological sciences,1,56,0
+Computer Science,Arts & Sciences,94,87000,Computer science,0,82,0
+Data Science,Arts & Sciences,54,70000,Mathematics,1,80,0
+Mathematics,Arts & Sciences,28,70000,Mathematics,0,80,0
+Math & Computer Science,Arts & Sciences,7,87000,Computer science,1,82,0
+Physics,Arts & Sciences,24,67000,Physics,0,76,0
+Chemistry,Arts & Sciences,23,50000,Chemistry,0,68,0
+Earth Sciences,Arts & Sciences,22,50000,Earth sciences,0,60,0
+Environmental Science,Arts & Sciences,59,50000,Environmental studies,1,58,0
+Environmental Studies,Arts & Sciences,119,50000,Environmental studies,0,48,0
+English,Arts & Sciences,66,48000,English language,0,34,0
+History,Arts & Sciences,58,47500,History,0,36,0
+Philosophy,Arts & Sciences,28,52000,Philosophy,0,40,0
+Religious Studies,Arts & Sciences,2,41600,Theology & religion,1,26,0
+Judaic Studies,Arts & Sciences,1,41600,Theology & religion,1,24,0
+Humanities,Arts & Sciences,6,45000,Liberal arts,1,28,0
+Classics,Arts & Sciences,5,48000,Foreign language,1,20,0
+Comparative Literature,Arts & Sciences,10,48000,English language,1,24,0
+Medieval Studies,Arts & Sciences,1,47500,History,1,18,0
+Folklore & Public Culture,Arts & Sciences,5,45000,Liberal arts,1,22,0
+Linguistics,Arts & Sciences,20,48000,Foreign language,1,40,0
+Spanish,Arts & Sciences,27,48000,Foreign language,0,42,0
+Japanese,Arts & Sciences,14,48000,Foreign language,0,30,0
+Chinese,Arts & Sciences,4,48000,Foreign language,0,32,0
+French,Arts & Sciences,2,48000,Foreign language,0,28,0
+German,Arts & Sciences,2,48000,Foreign language,0,28,0
+Italian,Arts & Sciences,1,48000,Foreign language,0,25,0
+Romance Languages,Arts & Sciences,3,48000,Foreign language,0,29,0
+Asian Studies,Arts & Sciences,2,52000,Ethnic studies,1,30,0
+Latin American Studies,Arts & Sciences,1,52000,Ethnic studies,1,31,0
+Russian & Eurasian Studies,Arts & Sciences,1,52000,Ethnic studies,1,29,0
+Native American & Indigenous Studies,Arts & Sciences,3,52000,Ethnic studies,0,30,0
+Ethnic Studies,Arts & Sciences,9,52000,Ethnic studies,0,30,0
+"Women's, Gender & Sexuality Studies",Arts & Sciences,11,52000,Ethnic studies,1,28,0
+Cinema Studies,Arts & Sciences,60,50000,Mass media,1,34,0
+Theater Arts,Arts & Sciences,12,44000,Performing arts,0,22,0
+Communication Disorders & Sciences,Education,39,50000,Treatment therapy,1,80,0
+Educational Foundations,Education,104,45000,General education,1,62,0
+Family & Human Services,Education,81,43000,Social services,1,66,0
+"Planning, Public Policy & Mgmt",Design,72,55000,Public policy & law,1,56,0
+Architecture,Design,65,60000,Architecture,0,74,0
+Interior Architecture,Design,13,60000,Architecture,1,62,0
+Landscape Architecture,Design,14,60000,Architecture,1,66,0
+Environmental Design,Design,12,60000,Architecture,1,54,0
+Product Design,Design,33,50000,Commercial art & graphic design,1,60,0
+Art & Technology,Design,62,50000,Commercial art & graphic design,1,44,0
+Art,Design,85,45000,Fine arts,0,28,0
+Art History,Design,11,45000,Art history,0,24,0
+Music,Music & Dance,34,44000,Performing arts,1,24,0
+Music Performance,Music & Dance,11,44000,Performing arts,1,18,0
+Jazz Studies,Music & Dance,7,44000,Performing arts,1,17,0
+Music Composition,Music & Dance,2,44000,Performing arts,1,20,0
+Music Education,Music & Dance,16,48000,Misc. education,1,60,0
+Dance,Music & Dance,12,44000,Performing arts,0,19,0
+Cybersecurity,Arts & Sciences,0,87000,Computer science,1,84,1
+Materials Science & Tech,Arts & Sciences,0,60000,Misc. physical sciences,1,66,1
+Child Behavioral Health,Education,0,45000,Psychology,1,62,1
+Popular Music,Music & Dance,0,44000,Performing arts,1,22,1
