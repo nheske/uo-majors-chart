@@ -1,79 +1,88 @@
-major,school,grads_2024_25,early_career_pay,mid_career_pay,grad_degree_pct,underemployment_pct,nyfed_field,pay_is_proxy,usefulness_score,new_major
-Business Administration,Business,598,60000,90000,25.3,50.4,General business,0,68,0
-Accounting,Business,134,68000,97000,33.7,21.2,Accounting,0,72,0
-Advertising,Journalism,274,60000,92000,22.8,38.1,Advertising & public relations,0,42,0
-Public Relations,Journalism,150,60000,92000,22.8,38.1,Advertising & public relations,0,42,0
-Journalism,Journalism,124,49000,87000,26.3,43.3,Journalism,0,36,0
-Media Studies,Journalism,17,50000,80000,19.3,52.1,Mass media,0,34,0
-Psychology,Arts & Sciences,411,45000,72000,51.9,48.3,Psychology,0,56,0
-General Social Science,Arts & Sciences,262,45200,75000,39.3,38.0,General social sciences,0,46,0
-Political Science,Arts & Sciences,164,52000,100000,52.7,48.7,Political science,0,50,0
-Economics,Arts & Sciences,109,72000,115000,41.6,33.1,Economics,0,78,0
-Sociology,Arts & Sciences,81,49900,79000,39.1,52.0,Sociology,0,48,0
-Anthropology,Arts & Sciences,59,45000,65000,48.2,55.3,Anthropology,0,36,0
-Geography,Arts & Sciences,20,50000,88000,34.7,43.0,Geography,0,52,0
-Spatial Data Science,Arts & Sciences,10,50000,88000,34.7,43.0,Geography,1,70,0
-Global Studies,Arts & Sciences,49,64000,90000,46.3,45.2,International affairs,1,40,0
-Human Physiology,Arts & Sciences,203,46000,80000,59.5,46.9,Misc. biological sciences,1,72,0
-Biology,Arts & Sciences,86,45000,83000,64.0,51.1,Biology,0,62,0
-Neuroscience,Arts & Sciences,51,46000,80000,59.5,46.9,Misc. biological sciences,1,64,0
-Biochemistry,Arts & Sciences,36,52000,100000,71.9,42.0,Biochemistry,0,68,0
-Marine Biology,Arts & Sciences,35,46000,80000,59.5,46.9,Misc. biological sciences,1,50,0
-Multidisciplinary Science,Arts & Sciences,65,46000,80000,59.5,46.9,Misc. biological sciences,1,56,0
-Computer Science,Arts & Sciences,94,87000,120000,32.7,19.1,Computer science,0,82,0
-Data Science,Arts & Sciences,54,70000,100000,51.3,26.2,Mathematics,1,80,0
-Mathematics,Arts & Sciences,28,70000,100000,51.3,26.2,Mathematics,0,80,0
-Math & Computer Science,Arts & Sciences,7,87000,120000,32.7,19.1,Computer science,1,82,0
-Physics,Arts & Sciences,24,67000,105000,67.3,29.1,Physics,0,76,0
-Chemistry,Arts & Sciences,23,50000,86000,67.5,42.8,Chemistry,0,68,0
-Earth Sciences,Arts & Sciences,22,50000,75000,45.6,31.4,Earth sciences,0,60,0
-Environmental Science,Arts & Sciences,59,50000,80000,31.9,50.5,Environmental studies,1,58,0
-Environmental Studies,Arts & Sciences,119,50000,80000,31.9,50.5,Environmental studies,0,48,0
-English,Arts & Sciences,66,48000,76000,46.2,48.5,English language,0,34,0
-History,Arts & Sciences,58,47500,80000,51.4,50.1,History,0,36,0
-Philosophy,Arts & Sciences,28,52000,80000,56.9,47.1,Philosophy,0,40,0
-Religious Studies,Arts & Sciences,2,41600,66000,46.4,47.5,Theology & religion,1,26,0
-Judaic Studies,Arts & Sciences,1,41600,66000,46.4,47.5,Theology & religion,1,24,0
-Humanities,Arts & Sciences,6,45000,75000,30.9,54.6,Liberal arts,1,28,0
-Classics,Arts & Sciences,5,48000,77000,53.1,54.0,Foreign language,1,20,0
-Comparative Literature,Arts & Sciences,10,48000,76000,46.2,48.5,English language,1,24,0
-Medieval Studies,Arts & Sciences,1,47500,80000,51.4,50.1,History,1,18,0
-Folklore & Public Culture,Arts & Sciences,5,45000,75000,30.9,54.6,Liberal arts,1,22,0
-Linguistics,Arts & Sciences,20,48000,77000,53.1,54.0,Foreign language,1,40,0
-Spanish,Arts & Sciences,27,48000,77000,53.1,54.0,Foreign language,0,42,0
-Japanese,Arts & Sciences,14,48000,77000,53.1,54.0,Foreign language,0,30,0
-Chinese,Arts & Sciences,4,48000,77000,53.1,54.0,Foreign language,0,32,0
-French,Arts & Sciences,2,48000,77000,53.1,54.0,Foreign language,0,28,0
-German,Arts & Sciences,2,48000,77000,53.1,54.0,Foreign language,0,28,0
-Italian,Arts & Sciences,1,48000,77000,53.1,54.0,Foreign language,0,25,0
-Romance Languages,Arts & Sciences,3,48000,77000,53.1,54.0,Foreign language,0,29,0
-Asian Studies,Arts & Sciences,2,52000,90000,51.2,49.6,Ethnic studies,1,30,0
-Latin American Studies,Arts & Sciences,1,52000,90000,51.2,49.6,Ethnic studies,1,31,0
-Russian & Eurasian Studies,Arts & Sciences,1,52000,90000,51.2,49.6,Ethnic studies,1,29,0
-Native American & Indigenous Studies,Arts & Sciences,3,52000,90000,51.2,49.6,Ethnic studies,0,30,0
-Ethnic Studies,Arts & Sciences,9,52000,90000,51.2,49.6,Ethnic studies,0,30,0
-"Women's, Gender & Sexuality Studies",Arts & Sciences,11,52000,90000,51.2,49.6,Ethnic studies,1,28,0
-Cinema Studies,Arts & Sciences,60,50000,80000,19.3,52.1,Mass media,1,34,0
-Theater Arts,Arts & Sciences,12,44000,75000,38.4,63.9,Performing arts,0,22,0
-Communication Disorders & Sciences,Education,39,50000,70000,53.4,39.1,Treatment therapy,1,80,0
-Educational Foundations,Education,104,45000,56000,51.7,28.1,General education,1,62,0
-Family & Human Services,Education,81,43000,60000,53.8,30.1,Social services,1,66,0
-"Planning, Public Policy & Mgmt",Design,72,55000,80000,47.0,45.5,Public policy & law,1,56,0
-Architecture,Design,65,60000,91000,40.8,25.7,Architecture,0,74,0
-Interior Architecture,Design,13,60000,91000,40.8,25.7,Architecture,1,62,0
-Landscape Architecture,Design,14,60000,91000,40.8,25.7,Architecture,1,66,0
-Environmental Design,Design,12,60000,91000,40.8,25.7,Architecture,1,54,0
-Product Design,Design,33,50000,80000,13.0,37.1,Commercial art & graphic design,1,60,0
-Art & Technology,Design,62,50000,80000,13.0,37.1,Commercial art & graphic design,1,44,0
-Art,Design,85,45000,72000,22.5,58.9,Fine arts,0,28,0
-Art History,Design,11,45000,91000,47.8,45.3,Art history,0,24,0
-Music,Music & Dance,34,44000,75000,38.4,63.9,Performing arts,1,24,0
-Music Performance,Music & Dance,11,44000,75000,38.4,63.9,Performing arts,1,18,0
-Jazz Studies,Music & Dance,7,44000,75000,38.4,63.9,Performing arts,1,17,0
-Music Composition,Music & Dance,2,44000,75000,38.4,63.9,Performing arts,1,20,0
-Music Education,Music & Dance,16,48000,60000,59.9,24.5,Misc. education,1,60,0
-Dance,Music & Dance,12,44000,75000,38.4,63.9,Performing arts,0,19,0
-Cybersecurity,Arts & Sciences,0,87000,120000,32.7,19.1,Computer science,1,84,1
-Materials Science & Tech,Arts & Sciences,0,60000,81000,54.0,22.5,Misc. physical sciences,1,66,1
-Child Behavioral Health,Education,0,45000,72000,51.9,48.3,Psychology,1,62,1
-Popular Music,Music & Dance,0,44000,75000,38.4,63.9,Performing arts,1,22,1
+major,school,grads_2024_25,early_career_pay,mid_career_pay,grad_degree_pct,underemployment_pct,ai_leverage,ai_profile,nyfed_field,pay_is_proxy,usefulness_score,new_major,not_at_uo
+Business Administration,Business,598,60000,90000,25.3,50.4,66,AI-Augmented Problem Solving,General business,0,68,0,0
+Accounting,Business,134,68000,97000,33.7,21.2,74,AI-Augmented Problem Solving,Accounting,0,72,0,0
+Advertising,Journalism,274,60000,92000,22.8,38.1,44,High Content-Automation Exposure,Advertising & public relations,0,42,0,0
+Public Relations,Journalism,150,60000,92000,22.8,38.1,43,High Content-Automation Exposure,Advertising & public relations,0,42,0,0
+Journalism,Journalism,124,49000,87000,26.3,43.3,40,High Content-Automation Exposure,Journalism,0,36,0,0
+Media Studies,Journalism,17,50000,80000,19.3,52.1,36,High Content-Automation Exposure,Mass media,0,34,0,0
+Psychology,Arts & Sciences,411,45000,72000,51.9,48.3,72,Human / Clinical,Psychology,0,56,0,0
+General Social Science,Arts & Sciences,262,45200,75000,39.3,38.0,54,Mixed / Strategy & Interpretation,General social sciences,0,46,0,0
+Political Science,Arts & Sciences,164,52000,100000,52.7,48.7,58,Mixed / Strategy & Interpretation,Political science,0,50,0,0
+Economics,Arts & Sciences,109,72000,115000,41.6,33.1,78,AI-Augmented Problem Solving,Economics,0,78,0,0
+Sociology,Arts & Sciences,81,49900,79000,39.1,52.0,56,Mixed / Strategy & Interpretation,Sociology,0,48,0,0
+Anthropology,Arts & Sciences,59,45000,65000,48.2,55.3,56,Mixed / Strategy & Interpretation,Anthropology,0,36,0,0
+Geography,Arts & Sciences,20,50000,88000,34.7,43.0,66,AI-Augmented Problem Solving,Geography,0,52,0,0
+Spatial Data Science,Arts & Sciences,10,50000,88000,34.7,43.0,76,AI-Augmented Problem Solving,Geography,1,70,0,0
+Global Studies,Arts & Sciences,49,64000,90000,46.3,45.2,54,Mixed / Strategy & Interpretation,International affairs,1,40,0,0
+Human Physiology,Arts & Sciences,203,46000,80000,59.5,46.9,88,Human / Clinical,Misc. biological sciences,1,72,0,0
+Biology,Arts & Sciences,86,45000,83000,64.0,51.1,77,Physical + Problem Solving,Biology,0,62,0,0
+Neuroscience,Arts & Sciences,51,46000,80000,59.5,46.9,79,Physical + Problem Solving,Misc. biological sciences,1,64,0,0
+Biochemistry,Arts & Sciences,36,52000,100000,71.9,42.0,82,Physical + Problem Solving,Biochemistry,0,68,0,0
+Marine Biology,Arts & Sciences,35,46000,80000,59.5,46.9,76,Physical + Problem Solving,Misc. biological sciences,1,50,0,0
+Multidisciplinary Science,Arts & Sciences,65,46000,80000,59.5,46.9,73,Physical + Problem Solving,Misc. biological sciences,1,56,0,0
+Computer Science,Arts & Sciences,94,87000,120000,32.7,19.1,84,AI-Augmented Problem Solving,Computer science,0,82,0,0
+Data Science,Arts & Sciences,54,70000,100000,51.3,26.2,82,AI-Augmented Problem Solving,Mathematics,1,80,0,0
+Mathematics,Arts & Sciences,28,70000,100000,51.3,26.2,82,AI-Augmented Problem Solving,Mathematics,0,80,0,0
+Math & Computer Science,Arts & Sciences,7,87000,120000,32.7,19.1,84,AI-Augmented Problem Solving,Computer science,1,82,0,0
+Physics,Arts & Sciences,24,67000,105000,67.3,29.1,83,Physical + Problem Solving,Physics,0,76,0,0
+Chemistry,Arts & Sciences,23,50000,86000,67.5,42.8,80,Physical + Problem Solving,Chemistry,0,68,0,0
+Earth Sciences,Arts & Sciences,22,50000,75000,45.6,31.4,80,Physical + Problem Solving,Earth sciences,0,60,0,0
+Environmental Science,Arts & Sciences,59,50000,80000,31.9,50.5,78,Physical + Problem Solving,Environmental studies,1,58,0,0
+Environmental Studies,Arts & Sciences,119,50000,80000,31.9,50.5,62,Mixed / Strategy & Interpretation,Environmental studies,0,48,0,0
+English,Arts & Sciences,66,48000,76000,46.2,48.5,38,High Content-Automation Exposure,English language,0,34,0,0
+History,Arts & Sciences,58,47500,80000,51.4,50.1,50,Mixed / Strategy & Interpretation,History,0,36,0,0
+Philosophy,Arts & Sciences,28,52000,80000,56.9,47.1,60,Mixed / Strategy & Interpretation,Philosophy,0,40,0,0
+Religious Studies,Arts & Sciences,2,41600,66000,46.4,47.5,48,Mixed / Strategy & Interpretation,Theology & religion,1,26,0,0
+Judaic Studies,Arts & Sciences,1,41600,66000,46.4,47.5,46,Mixed / Strategy & Interpretation,Theology & religion,1,24,0,0
+Humanities,Arts & Sciences,6,45000,75000,30.9,54.6,46,Mixed / Strategy & Interpretation,Liberal arts,1,28,0,0
+Classics,Arts & Sciences,5,48000,77000,53.1,54.0,30,High Content-Automation Exposure,Foreign language,1,20,0,0
+Comparative Literature,Arts & Sciences,10,48000,76000,46.2,48.5,32,High Content-Automation Exposure,English language,1,24,0,0
+Medieval Studies,Arts & Sciences,1,47500,80000,51.4,50.1,30,High Content-Automation Exposure,History,1,18,0,0
+Folklore & Public Culture,Arts & Sciences,5,45000,75000,30.9,54.6,46,Mixed / Strategy & Interpretation,Liberal arts,1,22,0,0
+Linguistics,Arts & Sciences,20,48000,77000,53.1,54.0,44,High Content-Automation Exposure,Foreign language,1,40,0,0
+Spanish,Arts & Sciences,27,48000,77000,53.1,54.0,42,High Content-Automation Exposure,Foreign language,0,42,0,0
+Japanese,Arts & Sciences,14,48000,77000,53.1,54.0,36,High Content-Automation Exposure,Foreign language,0,30,0,0
+Chinese,Arts & Sciences,4,48000,77000,53.1,54.0,38,High Content-Automation Exposure,Foreign language,0,32,0,0
+French,Arts & Sciences,2,48000,77000,53.1,54.0,33,High Content-Automation Exposure,Foreign language,0,28,0,0
+German,Arts & Sciences,2,48000,77000,53.1,54.0,33,High Content-Automation Exposure,Foreign language,0,28,0,0
+Italian,Arts & Sciences,1,48000,77000,53.1,54.0,32,High Content-Automation Exposure,Foreign language,0,25,0,0
+Romance Languages,Arts & Sciences,3,48000,77000,53.1,54.0,34,High Content-Automation Exposure,Foreign language,0,29,0,0
+Asian Studies,Arts & Sciences,2,52000,90000,51.2,49.6,47,Mixed / Strategy & Interpretation,Ethnic studies,1,30,0,0
+Latin American Studies,Arts & Sciences,1,52000,90000,51.2,49.6,47,Mixed / Strategy & Interpretation,Ethnic studies,1,31,0,0
+Russian & Eurasian Studies,Arts & Sciences,1,52000,90000,51.2,49.6,46,Mixed / Strategy & Interpretation,Ethnic studies,1,29,0,0
+Native American & Indigenous Studies,Arts & Sciences,3,52000,90000,51.2,49.6,52,Mixed / Strategy & Interpretation,Ethnic studies,0,30,0,0
+Ethnic Studies,Arts & Sciences,9,52000,90000,51.2,49.6,48,Mixed / Strategy & Interpretation,Ethnic studies,0,30,0,0
+"Women's, Gender & Sexuality Studies",Arts & Sciences,11,52000,90000,51.2,49.6,47,Mixed / Strategy & Interpretation,Ethnic studies,1,28,0,0
+Cinema Studies,Arts & Sciences,60,50000,80000,19.3,52.1,46,Mixed / Strategy & Interpretation,Mass media,1,34,0,0
+Theater Arts,Arts & Sciences,12,44000,75000,38.4,63.9,60,Mixed / Strategy & Interpretation,Performing arts,0,22,0,0
+Communication Disorders & Sciences,Education,39,50000,70000,53.4,39.1,90,Human / Clinical,Treatment therapy,1,80,0,0
+Educational Foundations,Education,104,45000,56000,51.7,28.1,80,Human / Clinical,General education,1,62,0,0
+Family & Human Services,Education,81,43000,60000,53.8,30.1,82,Human / Clinical,Social services,1,66,0,0
+"Planning, Public Policy & Mgmt",Design,72,55000,80000,47.0,45.5,68,AI-Augmented Problem Solving,Public policy & law,1,56,0,0
+Architecture,Design,65,60000,91000,40.8,25.7,82,Physical + Problem Solving,Architecture,0,74,0,0
+Interior Architecture,Design,13,60000,91000,40.8,25.7,74,Physical + Problem Solving,Architecture,1,62,0,0
+Landscape Architecture,Design,14,60000,91000,40.8,25.7,81,Physical + Problem Solving,Architecture,1,66,0,0
+Environmental Design,Design,12,60000,91000,40.8,25.7,72,Physical + Problem Solving,Architecture,1,54,0,0
+Product Design,Design,33,50000,80000,13.0,37.1,74,Physical + Problem Solving,Commercial art & graphic design,1,60,0,0
+Art & Technology,Design,62,50000,80000,13.0,37.1,44,High Content-Automation Exposure,Commercial art & graphic design,1,44,0,0
+Art,Design,85,45000,72000,22.5,58.9,52,Mixed / Strategy & Interpretation,Fine arts,0,28,0,0
+Art History,Design,11,45000,91000,47.8,45.3,45,Mixed / Strategy & Interpretation,Art history,0,24,0,0
+Music,Music & Dance,34,44000,75000,38.4,63.9,52,Mixed / Strategy & Interpretation,Performing arts,1,24,0,0
+Music Performance,Music & Dance,11,44000,75000,38.4,63.9,58,Mixed / Strategy & Interpretation,Performing arts,1,18,0,0
+Jazz Studies,Music & Dance,7,44000,75000,38.4,63.9,56,Mixed / Strategy & Interpretation,Performing arts,1,17,0,0
+Music Composition,Music & Dance,2,44000,75000,38.4,63.9,36,High Content-Automation Exposure,Performing arts,1,20,0,0
+Music Education,Music & Dance,16,48000,60000,59.9,24.5,78,Human / Clinical,Misc. education,1,60,0,0
+Dance,Music & Dance,12,44000,75000,38.4,63.9,62,Mixed / Strategy & Interpretation,Performing arts,0,19,0,0
+Cybersecurity,Arts & Sciences,0,87000,120000,32.7,19.1,86,AI-Augmented Problem Solving,Computer science,1,84,1,0
+Materials Science & Tech,Arts & Sciences,0,60000,81000,54.0,22.5,84,Physical + Problem Solving,Misc. physical sciences,1,66,1,0
+Child Behavioral Health,Education,0,45000,72000,51.9,48.3,84,Human / Clinical,Psychology,1,62,1,0
+Popular Music,Music & Dance,0,44000,75000,38.4,63.9,48,Mixed / Strategy & Interpretation,Performing arts,1,22,1,0
+Computer Engineering,Not offered at UO,0,90000,131000,39.4,15.8,88,Physical + Problem Solving,Computer Engineering,0,90,0,1
+Chemical Engineering,Not offered at UO,0,85000,135000,48.1,17.9,90,Physical + Problem Solving,Chemical Engineering,0,92,0,1
+Aerospace Engineering,Not offered at UO,0,85000,130000,45.5,14.7,90,Physical + Problem Solving,Aerospace Engineering,0,90,0,1
+Electrical Engineering,Not offered at UO,0,82000,123000,47.7,21.1,92,Physical + Problem Solving,Electrical Engineering,0,94,0,1
+Mechanical Engineering,Not offered at UO,0,80000,120000,39.1,20.1,91,Physical + Problem Solving,Mechanical Engineering,0,92,0,1
+Industrial Engineering,Not offered at UO,0,83000,100000,40.6,31.7,85,Physical + Problem Solving,Industrial Engineering,0,89,0,1
+Civil Engineering,Not offered at UO,0,75000,115000,37.1,15.6,94,Physical + Problem Solving,Civil Engineering,0,94,0,1
+Construction Services,Not offered at UO,0,75000,120000,12.2,17.9,92,Physical + Problem Solving,Construction Services,0,93,0,1
+Nursing,Not offered at UO,0,70000,87000,30.3,12.8,95,Human / Clinical,Nursing,0,96,0,1
