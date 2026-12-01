@@ -1,0 +1,83 @@
+major,school,grads_2023_24,early_career_pay,mid_career_pay,grad_degree_pct,underemployment_pct,ai_leverage,ai_profile,nyfed_field,pay_is_proxy,usefulness_score,new_major,not_at_school
+Business Administration,Business,2164,60000,90000,25.3,50.4,66,AI-Augmented Problem Solving,General business,0,68,0,0
+International Business,Business,100,60000,90000,25.3,50.4,64,AI-Augmented Problem Solving,General business,1,64,0,0
+Mechanical Engineering,Engineering,186,80000,120000,39.1,20.1,91,Physical + Problem Solving,Mechanical engineering,0,92,0,0
+Civil Engineering,Engineering,144,75000,115000,37.1,15.6,94,Physical + Problem Solving,Civil engineering,0,94,0,0
+Aerospace Engineering,Engineering,105,85000,130000,45.5,14.7,90,Physical + Problem Solving,Aerospace engineering,0,90,0,0
+Electrical Engineering,Engineering,101,82000,123000,47.7,21.1,92,Physical + Problem Solving,Electrical engineering,0,94,0,0
+Computer Engineering,Engineering,70,90000,131000,39.4,15.8,88,Physical + Problem Solving,Computer engineering,0,90,0,0
+Environmental Engineering,Engineering,30,75000,105000,46.3,26.4,89,Physical + Problem Solving,Misc. engineering,1,88,0,0
+Construction Engineering,Engineering,17,65000,104000,27.9,44.4,88,Physical + Problem Solving,Engineering technologies,1,86,0,0
+Construction Management,Engineering,14,75000,120000,12.2,17.9,92,Physical + Problem Solving,Construction services,0,93,0,0
+Psychology,Sciences,681,45000,72000,51.9,48.3,72,Human / Clinical,Psychology,0,56,0,0
+Biology,Sciences,252,45000,83000,64.0,51.1,77,Physical + Problem Solving,Biology,0,62,0,0
+Computer Science,Sciences,221,87000,120000,32.7,19.1,84,AI-Augmented Problem Solving,Computer science,0,82,0,0
+Chemistry,Sciences,43,50000,86000,67.5,42.8,80,Physical + Problem Solving,Chemistry,0,68,0,0
+Environmental Science,Sciences,33,50000,80000,31.9,50.5,78,Physical + Problem Solving,Environmental studies,1,58,0,0
+Microbiology,Sciences,29,46000,80000,59.5,46.9,80,Physical + Problem Solving,Misc. biological sciences,1,68,0,0
+Mathematics,Sciences,27,70000,100000,51.3,26.2,82,AI-Augmented Problem Solving,Mathematics,0,80,0,0
+Statistics,Sciences,22,70000,100000,51.3,26.2,82,AI-Augmented Problem Solving,Mathematics,1,82,0,0
+Applied Mathematics,Sciences,20,70000,100000,51.3,26.2,83,AI-Augmented Problem Solving,Mathematics,1,82,0,0
+Physics,Sciences,20,67000,105000,67.3,29.1,83,Physical + Problem Solving,Physics,0,76,0,0
+Astronomy,Sciences,6,67000,105000,67.3,29.1,78,Physical + Problem Solving,Physics,1,66,0,0
+Geological Sciences,Sciences,6,50000,75000,45.6,31.4,80,Physical + Problem Solving,Earth sciences,0,60,0,0
+Chemical Physics,Sciences,1,67000,105000,67.3,29.1,82,Physical + Problem Solving,Physics,1,74,0,0
+Kinesiology,Health & Human Services,406,46000,80000,59.5,46.9,88,Human / Clinical,Misc. biological sciences,1,72,0,0
+Nursing,Health & Human Services,200,70000,87000,30.3,12.8,95,Human / Clinical,Nursing,0,96,0,0
+Public Health,Health & Human Services,170,50000,67000,52.9,45.1,76,Human / Clinical,Health services,1,70,0,0
+"Speech, Language & Hearing Sciences",Health & Human Services,139,50000,70000,53.4,39.1,90,Human / Clinical,Treatment therapy,1,80,0,0
+Social Work,Health & Human Services,80,43000,60000,53.8,30.1,82,Human / Clinical,Social services,0,66,0,0
+Foods & Nutrition,Health & Human Services,60,50000,70000,50.6,48.3,78,Human / Clinical,Nutrition sciences,0,66,0,0
+Gerontology,Health & Human Services,4,50000,67000,52.9,45.1,80,Human / Clinical,Health services,1,68,0,0
+Athletic Training,Health & Human Services,1,46000,80000,59.5,46.9,88,Human / Clinical,Misc. biological sciences,1,70,0,0
+Criminal Justice,Prof. Studies & Fine Arts,547,50000,80000,24.6,65.8,64,Human / Clinical,Criminal justice,0,58,0,0
+Communication,Prof. Studies & Fine Arts,303,52000,88000,24.7,53.0,46,High Content-Automation Exposure,Communications,0,46,0,0
+Art,Prof. Studies & Fine Arts,285,45000,72000,22.5,58.9,52,Mixed / Strategy & Interpretation,Fine arts,0,28,0,0
+Journalism,Prof. Studies & Fine Arts,121,49000,87000,26.3,43.3,40,High Content-Automation Exposure,Journalism,0,36,0,0
+"Television, Film & New Media",Prof. Studies & Fine Arts,86,50000,80000,19.3,52.1,46,Mixed / Strategy & Interpretation,Mass media,1,36,0,0
+Hospitality & Tourism Mgmt,Prof. Studies & Fine Arts,62,45000,75000,36.1,58.1,70,Human / Clinical,Leisure & hospitality,0,58,0,0
+Music Performance,Prof. Studies & Fine Arts,57,44000,75000,38.4,63.9,58,Mixed / Strategy & Interpretation,Performing arts,1,18,0,0
+Public Administration,Prof. Studies & Fine Arts,53,55000,80000,47.0,45.5,68,AI-Augmented Problem Solving,Public policy & law,1,56,0,0
+Theatre Arts,Prof. Studies & Fine Arts,47,44000,75000,38.4,63.9,60,Mixed / Strategy & Interpretation,Performing arts,0,22,0,0
+Health Communication,Prof. Studies & Fine Arts,37,52000,88000,24.7,53.0,54,Mixed / Strategy & Interpretation,Communications,1,52,0,0
+Urban Studies,Prof. Studies & Fine Arts,24,55000,80000,47.0,45.5,68,Physical + Problem Solving,Public policy & law,1,58,0,0
+Recreation Administration,Prof. Studies & Fine Arts,14,45000,75000,36.1,58.1,68,Human / Clinical,Leisure & hospitality,0,50,0,0
+Music,Prof. Studies & Fine Arts,8,44000,75000,38.4,63.9,52,Mixed / Strategy & Interpretation,Performing arts,1,24,0,0
+Dance,Prof. Studies & Fine Arts,6,44000,75000,38.4,63.9,62,Mixed / Strategy & Interpretation,Performing arts,0,19,0,0
+Musical Theatre,Prof. Studies & Fine Arts,2,44000,75000,38.4,63.9,60,Mixed / Strategy & Interpretation,Performing arts,1,20,0,0
+Economics,Arts & Letters,203,72000,115000,41.6,33.1,78,AI-Augmented Problem Solving,Economics,0,78,0,0
+Interdisciplinary Studies,Arts & Letters,169,52000,80000,40.4,45.2,54,Mixed / Strategy & Interpretation,Interdisciplinary studies,0,46,0,0
+Sociology,Arts & Letters,164,49900,79000,39.1,52.0,56,Mixed / Strategy & Interpretation,Sociology,0,48,0,0
+Political Science,Arts & Letters,135,52000,100000,52.7,48.7,58,Mixed / Strategy & Interpretation,Political science,0,50,0,0
+English,Arts & Letters,126,48000,76000,46.2,48.5,38,High Content-Automation Exposure,English language,0,34,0,0
+History,Arts & Letters,90,47500,80000,51.4,50.1,50,Mixed / Strategy & Interpretation,History,0,36,0,0
+Spanish,Arts & Letters,74,48000,77000,53.1,54.0,42,High Content-Automation Exposure,Foreign language,0,42,0,0
+Environmental Studies,Arts & Letters,69,50000,80000,31.9,50.5,62,Mixed / Strategy & Interpretation,Environmental studies,0,48,0,0
+Anthropology,Arts & Letters,48,45000,65000,48.2,55.3,56,Mixed / Strategy & Interpretation,Anthropology,0,36,0,0
+Geography,Arts & Letters,43,50000,88000,34.7,43.0,66,AI-Augmented Problem Solving,Geography,0,52,0,0
+Social Science,Arts & Letters,42,45200,75000,39.3,38.0,54,Mixed / Strategy & Interpretation,General social sciences,0,46,0,0
+Int'l Security & Conflict Res.,Arts & Letters,34,64000,90000,46.3,45.2,58,Mixed / Strategy & Interpretation,International affairs,1,48,0,0
+Philosophy,Arts & Letters,26,52000,80000,56.9,47.1,60,Mixed / Strategy & Interpretation,Philosophy,0,40,0,0
+Linguistics,Arts & Letters,15,48000,77000,53.1,54.0,44,High Content-Automation Exposure,Foreign language,1,40,0,0
+Japanese,Arts & Letters,14,48000,77000,53.1,54.0,36,High Content-Automation Exposure,Foreign language,0,30,0,0
+Chicana & Chicano Studies,Arts & Letters,12,52000,90000,51.2,49.6,48,Mixed / Strategy & Interpretation,Ethnic studies,0,30,0,0
+International & Global Studies,Arts & Letters,11,64000,90000,46.3,45.2,54,Mixed / Strategy & Interpretation,International affairs,1,40,0,0
+Women's Studies,Arts & Letters,9,52000,90000,51.2,49.6,47,Mixed / Strategy & Interpretation,Ethnic studies,1,28,0,0
+Ethnic & Gender Studies (Other),Arts & Letters,8,52000,90000,51.2,49.6,47,Mixed / Strategy & Interpretation,Ethnic studies,0,30,0,0
+Humanities,Arts & Letters,8,45000,75000,30.9,54.6,46,Mixed / Strategy & Interpretation,Liberal arts,1,28,0,0
+Africana Studies,Arts & Letters,6,52000,90000,51.2,49.6,48,Mixed / Strategy & Interpretation,Ethnic studies,0,30,0,0
+Comparative Literature,Arts & Letters,6,48000,76000,46.2,48.5,32,High Content-Automation Exposure,English language,1,24,0,0
+"Language, Culture & Society",Arts & Letters,6,48000,77000,53.1,54.0,46,Mixed / Strategy & Interpretation,Foreign language,1,34,0,0
+French,Arts & Letters,5,48000,77000,53.1,54.0,33,High Content-Automation Exposure,Foreign language,0,28,0,0
+Rhetoric & Writing Studies,Arts & Letters,5,48000,76000,46.2,48.5,38,High Content-Automation Exposure,English language,1,34,0,0
+American Indian Studies,Arts & Letters,3,52000,90000,51.2,49.6,52,Mixed / Strategy & Interpretation,Ethnic studies,0,30,0,0
+Religious Studies,Arts & Letters,3,41600,66000,46.4,47.5,48,Mixed / Strategy & Interpretation,Theology & religion,1,26,0,0
+Latin American Studies,Arts & Letters,2,52000,90000,51.2,49.6,47,Mixed / Strategy & Interpretation,Ethnic studies,1,31,0,0
+Classics,Arts & Letters,2,48000,77000,53.1,54.0,30,High Content-Automation Exposure,Foreign language,1,20,0,0
+Russian,Arts & Letters,1,48000,77000,53.1,54.0,33,High Content-Automation Exposure,Foreign language,0,28,0,0
+Judaic Studies,Arts & Letters,1,41600,66000,46.4,47.5,46,Mixed / Strategy & Interpretation,Theology & religion,1,24,0,0
+Liberal Studies,Education,260,45000,75000,30.9,54.6,76,Human / Clinical,Liberal arts,0,58,0,0
+Child & Family Development,Education,141,45000,52000,43.8,22.3,82,Human / Clinical,Early childhood education,0,64,0,0
+Chemical Engineering,Not offered at SDSU,0,85000,135000,48.1,17.9,90,Physical + Problem Solving,Chemical Engineering,0,92,0,1
+Industrial Engineering,Not offered at SDSU,0,83000,100000,40.6,31.7,85,Physical + Problem Solving,Industrial Engineering,0,89,0,1
+Architecture,Not offered at SDSU,0,60000,91000,40.8,25.7,82,Physical + Problem Solving,Architecture,0,74,0,1
