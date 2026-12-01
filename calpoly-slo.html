@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cal Poly SLO majors: pay × job outcomes</title>
+<style>
+  :root{
+    --bg:#f6f3ea; --panel:#efeae0; --card:#fffdf7;
+    --ink:#1d1d1b; --ink2:#55534d; --ink3:#878379;
+    --grid:#e2ddd0; --axis:#55534d; --accent:#154734;
+    /* Cal Poly SLO 6-College palette (editorial, colorblind-distinguishable) */
+    --s-ceng:#c6472c; --s-caed:#864ba3; --s-bus:#1f7a44;
+    --s-csm:#0e8588; --s-cafes:#6a8e23; --s-cla:#2c6fbb;
+    --s-bench:#4e4c46;
+    /* Quadrant palette */
+    --q-hu:#1b7f3a; --q-lu:#2c6fbb; --q-hx:#d68214; --q-lx:#c8444d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"DejaVu Sans","Verdana",system-ui,-apple-system,sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:26px 32px 42px}
+  .head-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  h1{font-size:42px;margin:0;letter-spacing:-.5px;font-weight:800;line-height:1.1}
+  .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+  .nav-link{font-size:12.5px;color:var(--ink2);text-decoration:none;padding:5px 10px;border:1px solid #d5cfc0;border-radius:7px;background:var(--card)}
+  .nav-link:hover{border-color:var(--ink2);color:var(--ink)}
+  .sub{color:var(--ink2);font-size:15px;margin:6px 0 0;line-height:1.45}
+  .rule{width:110px;height:3px;background:var(--accent);margin:14px 0 12px;border-radius:2px}
+
+  /* Toolbar */
+  .toolbar{display:flex;gap:8px 11px;align-items:center;flex-wrap:wrap;margin:10px 0 10px;font-size:12px;color:var(--ink2)}
+  .grp{display:inline-flex;align-items:center;gap:5px}
+  .grp-lbl{font-weight:700;color:var(--ink3);text-transform:uppercase;font-size:10px;letter-spacing:.5px}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid #d5cfc0;border-radius:7px;padding:2px;gap:2px}
+  .seg button{
+    border:none;background:transparent;color:var(--ink2);font:inherit;font-size:11.5px;font-weight:600;
+    padding:4px 7px;border-radius:5px;cursor:pointer;transition:background .12s,color .12s;white-space:nowrap
+  }
+  .seg button:hover{color:var(--ink)}
+  .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.09)}
+  .search-wrap{margin-left:auto;position:relative;display:inline-flex;align-items:center}
+  input[type=search]{
+    font:inherit;font-size:12px;padding:5px 9px;border:1px solid #cfc9ba;border-radius:7px;
+    background:var(--card);width:175px;color:var(--ink)
+  }
+  input[type=search]:focus{outline:2px solid #2c6fbb44;border-color:#2c6fbb}
+
+  /* Interactive legend pills */
+  .legend{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:2px 0 8px;font-size:11.8px;color:var(--ink2)}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;
+    border:1px solid #dad4c6;background:var(--card);cursor:pointer;user-select:none;
+    font:inherit;color:var(--ink2);transition:all .12s
+  }
+  .pill:hover{border-color:#b7b0a0;color:var(--ink)}
+  .pill.active{border-color:var(--ink);background:var(--ink);color:#f6f3ea}
+  .pill.dimmed{opacity:.42}
+  .pill.bench-toggle{border-style:dashed;border-color:#8d897e}
+  .pill.bench-toggle.on{border-style:solid;border-color:#4e4c46;background:#eae4d5;color:var(--ink);font-weight:600}
+  .sw{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+  .sw-dia{
+    width:9px;height:9px;display:inline-block;flex-shrink:0;transform:rotate(45deg);
+    border:1.8px solid #4e4c46;background:var(--bg);margin:0 1px
+  }
+  .hint-inline{margin-left:auto;font-size:11.5px;color:var(--ink3)}
+
+  /* Chart SVG */
+  svg#chart{width:100%;height:auto;display:block;overflow:visible}
+  .bub{cursor:pointer;transition:opacity .15s}
+  .bub circle.vis{stroke:var(--bg);stroke-width:1.6;transition:stroke-width .12s,fill-opacity .12s}
+  .bub.bench polygon.vis{fill:var(--bg);fill-opacity:.9;stroke:var(--s-bench);stroke-width:1.8;transition:stroke-width .12s,fill .12s}
+  .bub.hl circle.vis{stroke:var(--ink)!important;stroke-width:2.4!important;fill-opacity:.96!important}
+  .bub.bench.hl polygon.vis{stroke:var(--ink)!important;stroke-width:2.5!important;fill:#e7e0ce!important}
+  .lbl{
+    font-size:12px;font-weight:700;fill:var(--ink);pointer-events:none;
+    paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round;
+    transition:opacity .15s
+  }
+  .lbl.sm{font-size:10.5px;font-weight:600}
+  .lbl.bench{font-size:11px;font-weight:600;font-style:italic;fill:#4e4c46}
+  .lbl.hl{font-weight:800;fill:#000}
+  .ldr{transition:opacity .15s,stroke .15s,stroke-width .15s;pointer-events:none}
+  .ldr.hl{stroke:var(--ink)!important;stroke-width:1.3!important}
+  .dim{opacity:.14!important}
+  .hover-dim{opacity:.21!important}
+  .offrange{cursor:pointer}
+  .offrange rect{fill:var(--card);stroke:#cfc9ba;stroke-width:1;rx:6}
+  .offrange:hover rect{stroke:var(--ink2)}
+  .offrange text{font-size:11.5px;font-weight:600;fill:var(--ink2)}
+
+  /* Tooltip */
+  .tip{
+    position:fixed;pointer-events:none;background:#1d1d1b;color:#f6f3ea;padding:11px 13px;
+    border-radius:9px;font-size:12px;line-height:1.48;max-width:355px;
+    box-shadow:0 8px 24px rgba(0,0,0,.24);display:none;z-index:20
+  }
+  .tip b{font-size:13.5px;color:#fff}
+  .tip .k{color:#b8b3a6}
+  .tip .hi{color:#ffe08a;font-weight:700}
+  .tip .tag{
+    display:inline-block;margin-top:4px;padding:2px 7px;border-radius:999px;
+    background:#31302c;color:#e8e3d5;font-size:10.5px;font-weight:600;border:1px solid #494741
+  }
+  .tip .note{margin-top:6px;padding-top:6px;border-top:1px solid #383733;color:#d8d3c7;font-size:11px;line-height:1.4}
+  .tip .pin{font-size:10.5px;color:#9c978b;margin-top:5px}
+
+  /* Footer & Table */
+  .foot{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--grid);margin-top:10px;padding-top:11px;font-size:11.5px;color:var(--ink3);line-height:1.6}
+  details{margin-top:20px;font-size:13px}
+  summary{cursor:pointer;font-weight:700;color:var(--ink2);user-select:none}
+  .tbl-wrap{overflow-x:auto;margin-top:10px}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}
+  th{cursor:pointer;color:var(--ink2);font-weight:700;position:sticky;top:0;background:var(--bg);user-select:none}
+  th:hover{color:var(--ink)}
+  th.sorted::after{content:" ▾";font-size:10px}
+  th.sorted.asc::after{content:" ▴"}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tbody tr{cursor:pointer;transition:background .1s}
+  tbody tr:hover{background:#ece6d8}
+  tbody tr.pinned{background:#e4ddc9;font-weight:600}
+  tbody tr.bench-row{color:var(--ink2);font-style:italic}
+  .dot-sm{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .dia-sm{display:inline-block;width:7px;height:7px;transform:rotate(45deg);border:1.6px solid #4e4c46;background:var(--bg);margin:0 7px 0 1px;vertical-align:middle}
+  @media (max-width:960px){
+    .wrap{padding:18px 16px 32px}
+    h1{font-size:30px}
+    .search-wrap{margin-left:0;width:100%}
+    input[type=search]{width:100%}
+    .hint-inline{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head-row">
+    <h1>Cal Poly SLO majors</h1>
+    <div class="nav-links">
+      <a class="nav-link" href="index.html">← University of Oregon</a>
+      <a class="nav-link" href="sdsu.html">San Diego State</a>
+      <a class="nav-link" href="arizona.html">Arizona</a>
+    </div>
+  </div>
+  <p class="sub" id="subtitle"></p>
+  <div class="rule"></div>
+
+  <div class="toolbar">
+    <div class="grp">
+      <span class="grp-lbl">X-Axis</span>
+      <div class="seg" id="xSeg" role="group" aria-label="Horizontal axis metric">
+        <button type="button" data-val="jobfit" class="on">Degree-job fit</button>
+        <button type="button" data-val="ai">AI leverage</button>
+        <button type="button" data-val="editorial">Editorial</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-lbl">Pay</span>
+      <div class="seg" id="paySeg" role="group" aria-label="Career stage pay">
+        <button type="button" data-val="early" class="on">Early (22–27)</button>
+        <button type="button" data-val="mid">Mid (35–45)</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-lbl">Range</span>
+      <div class="seg" id="zoomSeg" role="group" aria-label="Pay axis zoom">
+        <button type="button" data-val="full" class="on">Full</button>
+        <button type="button" data-val="focus">Zoom cluster</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-lbl">Color</span>
+      <div class="seg" id="colorSeg" role="group" aria-label="Bubble color encoding">
+        <button type="button" data-val="school" class="on">Cal Poly College</button>
+        <button type="button" data-val="quadrant">Quadrant</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-lbl">Layout</span>
+      <div class="seg" id="layoutSeg" role="group" aria-label="Bubble layout mode">
+        <button type="button" data-val="exact" class="on">Exact</button>
+        <button type="button" data-val="declutter">De-clutter</button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input type="search" id="q" placeholder="Find a major or college…" aria-label="Find a major or college">
+    </div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <svg id="chart" viewBox="0 0 1440 1120" role="img" aria-label="Bubble chart of Cal Poly San Luis Obispo majors by pay and job outcomes"></svg>
+
+  <div class="foot">
+    <div>
+      Pay &amp; Degree-job fit: median annual earnings for U.S. bachelor's-only holders ages 22–27 (early career) and 35–45 (mid-career), and college-level job rate (100% − underemployment rate, share working in jobs requiring a bachelor's degree) · NY Fed "Labor Market for Recent College Graduates," Feb 2026 update (2024 ACS / O*NET). National figures, not Cal Poly-specific.<br>
+      † No exact NY Fed field: pay and job-fit use the closest broader field (e.g., Kinesiology → misc. biological sciences; Wine &amp; Viticulture → agriculture). Horizontal midlines: $58,000 early-career / $87,000 mid-career all-majors medians.<br>
+      Note on Orfalea Business &amp; polytechnic profile: Orfalea College of Business reports all B.S. in Business Administration concentrations (Accounting, Finance, Information Systems, Marketing, Quant Analysis, Entrepreneurship, Real Estate — 748 grads) together under IPEDS "General business." Cal Poly's Learn-by-Doing engineering, architecture, construction management, and computing programs heavily anchor the upper-right quadrant.<br>
+      Bubble size: bachelor's degree completions at Cal Poly San Luis Obispo (IPEDS 2023–24, 5,023 total across 67 active majors, drawn at true 1:1 scale in the upper-left key). Optional hollow diamonds (◇) = notable national degrees not offered at Cal Poly SLO (Chemical Engineering, Nursing).
+    </div>
+    <div id="xFoot"></div>
+  </div>
+
+  <details>
+    <summary id="tblSummary">Show the data table (67 Cal Poly SLO majors — click a row to highlight on chart)</summary>
+    <div class="tbl-wrap">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th data-k="name">Major</th>
+            <th data-k="school">College</th>
+            <th data-k="n" class="n">Grads 2023-24</th>
+            <th data-k="earlyPay" class="n">Early pay</th>
+            <th data-k="midPay" class="n">Mid pay</th>
+            <th data-k="jobFit" class="n">Job fit %</th>
+            <th data-k="gradPct" class="n">Grad deg %</th>
+            <th data-k="aiLev" class="n">AI lev.</th>
+            <th data-k="aiProfile">AI-era profile</th>
+            <th data-k="use" class="n">Editorial</th>
+            <th data-k="cat">NY Fed field</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+// Synced with data/calpoly_slo_majors.csv (IPEDS 2023-24, unitid 110422)
+// [name, grads_2023_24, early_career_pay, mid_career_pay, grad_degree_pct, underemployment_pct, ai_leverage, ai_profile, nyfed_field, pay_is_proxy, usefulness_score, college, not_at_school]
+const RAW = [
+ ["Business Administration", 748, 60000, 90000, 25.3, 50.4, 66, "AI-Augmented Problem Solving", "General business", 0, 68, "Business (Orfalea)", 0],
+ ["Mechanical Engineering", 288, 80000, 120000, 39.1, 20.1, 91, "Physical + Problem Solving", "Mechanical engineering", 0, 92, "Engineering", 0],
+ ["Computer Science", 219, 87000, 120000, 32.7, 19.1, 84, "AI-Augmented Problem Solving", "Computer science", 0, 82, "Engineering", 0],
+ ["Animal Science", 189, 46600, 79000, 36.6, 53.5, 76, "Physical + Problem Solving", "Animal & plant sciences", 0, 62, "Ag., Food & Env. Sci.", 0],
+ ["Architecture", 172, 60000, 91000, 40.8, 25.7, 82, "Physical + Problem Solving", "Architecture", 0, 74, "Arch. & Env. Design", 0],
+ ["Psychology", 156, 45000, 72000, 51.9, 48.3, 72, "Human / Clinical", "Psychology", 0, 56, "Liberal Arts", 0],
+ ["Biological Sciences", 153, 45000, 83000, 64.0, 51.1, 77, "Physical + Problem Solving", "Biology", 0, 62, "Science & Math", 0],
+ ["Env. Mgmt. & Protection", 138, 50000, 80000, 31.9, 50.5, 74, "Physical + Problem Solving", "Environmental studies", 1, 60, "Ag., Food & Env. Sci.", 0],
+ ["Civil Engineering", 126, 75000, 115000, 37.1, 15.6, 94, "Physical + Problem Solving", "Civil engineering", 0, 94, "Engineering", 0],
+ ["Construction Management", 126, 75000, 120000, 12.2, 17.9, 92, "Physical + Problem Solving", "Construction services", 0, 93, "Arch. & Env. Design", 0],
+ ["Agricultural Business", 118, 56000, 80000, 22.5, 57.1, 72, "Physical + Problem Solving", "Agriculture", 0, 68, "Ag., Food & Env. Sci.", 0],
+ ["Political Science", 98, 52000, 100000, 52.7, 48.7, 58, "Mixed / Strategy & Interpretation", "Political science", 0, 50, "Liberal Arts", 0],
+ ["Aerospace Engineering", 95, 85000, 130000, 45.5, 14.7, 90, "Physical + Problem Solving", "Aerospace engineering", 0, 90, "Engineering", 0],
+ ["Experience Industry Mgmt.", 93, 45000, 75000, 36.1, 58.1, 70, "Human / Clinical", "Leisure & hospitality", 0, 56, "Ag., Food & Env. Sci.", 0],
+ ["Communication Studies", 86, 52000, 88000, 24.7, 53.0, 46, "High Content-Automation Exposure", "Communications", 0, 46, "Liberal Arts", 0],
+ ["Journalism", 86, 49000, 87000, 26.3, 43.3, 40, "High Content-Automation Exposure", "Journalism", 0, 36, "Liberal Arts", 0],
+ ["Biomedical Engineering", 84, 75000, 105000, 46.3, 26.4, 91, "Physical + Problem Solving", "Misc. engineering", 1, 90, "Engineering", 0],
+ ["Liberal Studies", 82, 45000, 75000, 30.9, 54.6, 76, "Human / Clinical", "Liberal arts", 0, 58, "Science & Math", 0],
+ ["Graphic Communication", 81, 50000, 80000, 13.0, 37.1, 56, "Mixed / Strategy & Interpretation", "Commercial art & graphic design", 1, 52, "Liberal Arts", 0],
+ ["Computer Engineering", 80, 90000, 131000, 39.4, 15.8, 88, "Physical + Problem Solving", "Computer engineering", 0, 90, "Engineering", 0],
+ ["Electrical Engineering", 76, 82000, 123000, 47.7, 21.1, 92, "Physical + Problem Solving", "Electrical engineering", 0, 94, "Engineering", 0],
+ ["Kinesiology", 76, 46000, 80000, 59.5, 46.9, 88, "Human / Clinical", "Misc. biological sciences", 1, 72, "Science & Math", 0],
+ ["Industrial Engineering", 69, 83000, 100000, 40.6, 31.7, 85, "Physical + Problem Solving", "Industrial engineering", 0, 89, "Engineering", 0],
+ ["Mathematics", 68, 70000, 100000, 51.3, 26.2, 82, "AI-Augmented Problem Solving", "Mathematics", 0, 80, "Science & Math", 0],
+ ["Wine & Viticulture", 65, 56000, 80000, 22.5, 57.1, 76, "Physical + Problem Solving", "Agriculture", 1, 66, "Ag., Food & Env. Sci.", 0],
+ ["Nutrition", 63, 50000, 70000, 50.6, 48.3, 78, "Human / Clinical", "Nutrition sciences", 0, 66, "Ag., Food & Env. Sci.", 0],
+ ["Art & Design", 62, 45000, 72000, 22.5, 58.9, 54, "Mixed / Strategy & Interpretation", "Fine arts", 0, 34, "Liberal Arts", 0],
+ ["History", 61, 47500, 80000, 51.4, 50.1, 50, "Mixed / Strategy & Interpretation", "History", 0, 36, "Liberal Arts", 0],
+ ["Materials Engineering", 59, 75000, 105000, 46.3, 26.4, 89, "Physical + Problem Solving", "Misc. engineering", 1, 86, "Engineering", 0],
+ ["Sociology", 58, 49900, 79000, 39.1, 52.0, 56, "Mixed / Strategy & Interpretation", "Sociology", 0, 48, "Liberal Arts", 0],
+ ["Economics", 57, 72000, 115000, 41.6, 33.1, 78, "AI-Augmented Problem Solving", "Economics", 0, 78, "Business (Orfalea)", 0],
+ ["English", 53, 48000, 76000, 46.2, 48.5, 38, "High Content-Automation Exposure", "English language", 0, 34, "Liberal Arts", 0],
+ ["Public Health", 52, 50000, 67000, 52.9, 45.1, 76, "Human / Clinical", "Health services", 1, 70, "Science & Math", 0],
+ ["Child Development", 50, 45000, 52000, 43.8, 22.3, 82, "Human / Clinical", "Early childhood education", 0, 64, "Liberal Arts", 0],
+ ["Plant Sciences", 49, 46600, 79000, 36.6, 53.5, 74, "Physical + Problem Solving", "Animal & plant sciences", 0, 62, "Ag., Food & Env. Sci.", 0],
+ ["Statistics", 49, 70000, 100000, 51.3, 26.2, 83, "AI-Augmented Problem Solving", "Mathematics", 1, 82, "Science & Math", 0],
+ ["Industrial Tech. & Packaging", 47, 65000, 104000, 27.9, 44.4, 84, "Physical + Problem Solving", "Engineering technologies", 1, 80, "Business (Orfalea)", 0],
+ ["Architectural Engineering", 44, 75000, 115000, 37.1, 15.6, 92, "Physical + Problem Solving", "Civil engineering", 1, 90, "Arch. & Env. Design", 0],
+ ["Food Science", 42, 50000, 70000, 50.6, 48.3, 80, "Physical + Problem Solving", "Nutrition sciences", 1, 70, "Ag., Food & Env. Sci.", 0],
+ ["Landscape Architecture", 42, 60000, 91000, 40.8, 25.7, 81, "Physical + Problem Solving", "Architecture", 1, 66, "Arch. & Env. Design", 0],
+ ["Interdisciplinary Studies", 41, 52000, 80000, 40.4, 45.2, 54, "Mixed / Strategy & Interpretation", "Interdisciplinary studies", 0, 46, "Liberal Arts", 0],
+ ["Forest & Fire Sciences", 40, 50000, 80000, 31.9, 50.5, 82, "Physical + Problem Solving", "Environmental studies", 1, 70, "Ag., Food & Env. Sci.", 0],
+ ["Software Engineering", 37, 87000, 120000, 32.7, 19.1, 84, "AI-Augmented Problem Solving", "Computer science", 1, 84, "Engineering", 0],
+ ["Agricultural Science", 36, 56000, 80000, 22.5, 57.1, 74, "Physical + Problem Solving", "Agriculture", 0, 64, "Ag., Food & Env. Sci.", 0],
+ ["Agricultural Communication", 35, 52000, 88000, 24.7, 53.0, 52, "Mixed / Strategy & Interpretation", "Communications", 1, 48, "Ag., Food & Env. Sci.", 0],
+ ["Physics", 34, 67000, 105000, 67.3, 29.1, 83, "Physical + Problem Solving", "Physics", 0, 76, "Science & Math", 0],
+ ["Anthropology & Geography", 34, 45200, 75000, 39.3, 38.0, 60, "Mixed / Strategy & Interpretation", "General social sciences", 1, 48, "Liberal Arts", 0],
+ ["BioResource & Ag. Eng.", 32, 75000, 105000, 46.3, 26.4, 90, "Physical + Problem Solving", "Misc. engineering", 1, 86, "Ag., Food & Env. Sci.", 0],
+ ["Environmental Engineering", 31, 75000, 105000, 46.3, 26.4, 89, "Physical + Problem Solving", "Misc. engineering", 1, 88, "Engineering", 0],
+ ["Philosophy", 31, 52000, 80000, 56.9, 47.1, 60, "Mixed / Strategy & Interpretation", "Philosophy", 0, 40, "Liberal Arts", 0],
+ ["Env. Earth & Soil Sciences", 31, 50000, 75000, 45.6, 31.4, 80, "Physical + Problem Solving", "Earth sciences", 1, 64, "Ag., Food & Env. Sci.", 0],
+ ["Ag. Systems Management", 30, 56000, 80000, 22.5, 57.1, 78, "Physical + Problem Solving", "Agriculture", 1, 68, "Ag., Food & Env. Sci.", 0],
+ ["City & Regional Planning", 30, 55000, 80000, 47.0, 45.5, 70, "Physical + Problem Solving", "Public policy & law", 1, 62, "Arch. & Env. Design", 0],
+ ["Biochemistry", 29, 52000, 100000, 71.9, 42.0, 82, "Physical + Problem Solving", "Biochemistry", 0, 68, "Science & Math", 0],
+ ["Manufacturing Engineering", 28, 83000, 100000, 40.6, 31.7, 90, "Physical + Problem Solving", "Industrial engineering", 1, 90, "Engineering", 0],
+ ["Chemistry", 27, 50000, 86000, 67.5, 42.8, 80, "Physical + Problem Solving", "Chemistry", 0, 68, "Science & Math", 0],
+ ["Marine Sciences", 24, 46000, 80000, 59.5, 46.9, 76, "Physical + Problem Solving", "Misc. biological sciences", 1, 54, "Science & Math", 0],
+ ["Liberal Arts & Eng. Studies", 20, 52000, 80000, 40.4, 45.2, 72, "AI-Augmented Problem Solving", "Interdisciplinary studies", 1, 64, "Liberal Arts", 0],
+ ["Microbiology", 20, 46000, 80000, 59.5, 46.9, 80, "Physical + Problem Solving", "Misc. biological sciences", 1, 68, "Science & Math", 0],
+ ["Dairy Science", 18, 46600, 79000, 36.6, 53.5, 74, "Physical + Problem Solving", "Animal & plant sciences", 1, 62, "Ag., Food & Env. Sci.", 0],
+ ["Spanish", 14, 48000, 77000, 53.1, 54.0, 42, "High Content-Automation Exposure", "Foreign language", 0, 42, "Liberal Arts", 0],
+ ["General Engineering", 12, 75000, 105000, 37.1, 31.1, 88, "Physical + Problem Solving", "General engineering", 0, 86, "Engineering", 0],
+ ["Theatre Arts", 10, 44000, 75000, 38.4, 63.9, 60, "Mixed / Strategy & Interpretation", "Performing arts", 0, 22, "Liberal Arts", 0],
+ ["Music", 9, 44000, 75000, 38.4, 63.9, 52, "Mixed / Strategy & Interpretation", "Performing arts", 1, 24, "Liberal Arts", 0],
+ ["Comparative Ethnic Studies", 8, 52000, 90000, 51.2, 49.6, 48, "Mixed / Strategy & Interpretation", "Ethnic studies", 0, 30, "Liberal Arts", 0],
+ ["World Languages & Cultures", 1, 48000, 77000, 53.1, 54.0, 36, "High Content-Automation Exposure", "Foreign language", 0, 30, "Liberal Arts", 0],
+ ["Ecology & Biodiversity", 1, 45000, 83000, 64.0, 51.1, 74, "Physical + Problem Solving", "Biology", 1, 56, "Science & Math", 0],
+ ["Chemical Engineering", 0, 85000, 135000, 48.1, 17.9, 90, "Physical + Problem Solving", "Chemical engineering", 0, 92, "Not offered at Cal Poly", 1],
+ ["Nursing", 0, 70000, 87000, 30.3, 12.8, 95, "Human / Clinical", "Nursing", 0, 96, "Not offered at Cal Poly", 1]
+];
+
+const D = RAW.map((r,idx)=>({
+  id:idx, name:r[0], n:r[1], earlyPay:r[2], midPay:r[3], gradPct:r[4], underPct:r[5],
+  jobFit: +(100 - r[5]).toFixed(1),
+  aiLev: r[6], aiProfile: r[7], cat:r[8], proxy:!!r[9], use:r[10], school:r[11], notAtSchool:!!r[12]
+}));
+
+const SCHOOLS = [
+  {key:"Engineering", label:"Engineering (CENG)", css:"--s-ceng"},
+  {key:"Arch. & Env. Design", label:"Arch. & Env. Design (CAED)", css:"--s-caed"},
+  {key:"Business (Orfalea)", label:"Business (Orfalea)", css:"--s-bus"},
+  {key:"Science & Math", label:"Science & Math (Bailey)", css:"--s-csm"},
+  {key:"Ag., Food & Env. Sci.", label:"Ag., Food & Env. (CAFES)", css:"--s-cafes"},
+  {key:"Liberal Arts", label:"Liberal Arts (CLA)", css:"--s-cla"},
+];
+const SCHOOL_MAP = Object.fromEntries(SCHOOLS.map(s=>[s.key,s]));
+
+const QUAD_CSS = { hu:"--q-hu", lu:"--q-lu", hx:"--q-hx", lx:"--q-lx" };
+
+const X_CFG = {
+  jobfit: {
+    subLabel: "College-level job rate (NY Fed)",
+    val: d => d.jobFit,
+    min: 30, max: 92, mid: 60.6,
+    ticks: [30, 45, 60, 75, 90],
+    fmtTick: v => v + "%",
+    leftLabel: "← Broader / mixed paths",
+    rightLabel: "Strong degree-job fit →",
+    leftColor: "#8c4a32", rightColor: "#1f5e3a",
+    midNote: "vertical midline = 60.6% all-majors avg (100% − underemployment)",
+    corners: {
+      hx: "HIGHER PAY & BROADER PATHS",
+      hu: "HIGHER PAY & STRONG JOB FIT",
+      lx: "LOWER PAY & BROADER PATHS",
+      lu: "LOWER PAY & STRONG JOB FIT"
+    },
+    quadLabels: [
+      {key:"hu", label:"Higher pay & strong job fit", css:"--q-hu"},
+      {key:"lu", label:"Lower pay & strong job fit", css:"--q-lu"},
+      {key:"hx", label:"Higher pay & broader paths", css:"--q-hx"},
+      {key:"lx", label:"Lower pay & broader paths", css:"--q-lx"}
+    ],
+    foot: "Degree-job fit (default X-axis): 100% minus the NY Fed underemployment rate (Feb 2026 / 2024 ACS). Measures the % of employed recent grads working in jobs that typically require a bachelor's degree. Click any bubble, diamond, or table row to pin details."
+  },
+  ai: {
+    subLabel: "AI leverage & resilience (problem-solving + hands-on anchor)",
+    val: d => d.aiLev,
+    min: 0, max: 100, mid: 50,
+    ticks: [0, 25, 50, 75, 100],
+    fmtTick: v => String(v),
+    leftLabel: "← Content-automation exposed",
+    rightLabel: "AI leverage & hands-on →",
+    leftColor: "#8c4a32", rightColor: "#1f5e3a",
+    midNote: "vertical midline = 50 (mixed AI impact)",
+    corners: {
+      hx: "HIGHER PAY & CONTENT-EXPOSED",
+      hu: "HIGHER PAY & AI-LEVERAGED / HANDS-ON",
+      lx: "LOWER PAY & CONTENT-EXPOSED",
+      lu: "LOWER PAY & AI-LEVERAGED / HANDS-ON"
+    },
+    quadLabels: [
+      {key:"hu", label:"Higher pay & AI-leveraged / hands-on", css:"--q-hu"},
+      {key:"lu", label:"Lower pay & AI-leveraged / hands-on", css:"--q-lu"},
+      {key:"hx", label:"Higher pay & content-exposed", css:"--q-hx"},
+      {key:"lx", label:"Lower pay & content-exposed", css:"--q-lx"}
+    ],
+    foot: "AI leverage & resilience (0–100): synthesizes problem-solving augmentation (systems, quantitative, and analytical degrees where AI acts as a force multiplier) + physical/clinical/human-in-the-loop anchoring (grounded in Pew Research & Eloundou et al. O*NET task analysis). Hover any major to see its AI-era profile category."
+  },
+  editorial: {
+    subLabel: "Editorial AI-era usefulness",
+    val: d => d.use,
+    min: 0, max: 100, mid: 50,
+    ticks: [0, 25, 50, 75, 100],
+    fmtTick: v => String(v),
+    leftLabel: "← Less useful",
+    rightLabel: "Useful →",
+    leftColor: "#a8322f", rightColor: "#1f5e3a",
+    midNote: "vertical midline = 50",
+    corners: {
+      hx: "HIGH PAYING & LESS USEFUL",
+      hu: "HIGH PAYING & USEFUL",
+      lx: "LOW PAYING & LESS USEFUL",
+      lu: "LOW PAYING & USEFUL"
+    },
+    quadLabels: [
+      {key:"hu", label:"High paying & useful", css:"--q-hu"},
+      {key:"lu", label:"Low paying & useful", css:"--q-lu"},
+      {key:"hx", label:"High paying & less useful", css:"--q-hx"},
+      {key:"lx", label:"Low paying & less useful", css:"--q-lx"}
+    ],
+    foot: "Editorial usefulness (0–100): adapted from @JoshuaBarzon's viral chart scale. It is an opinionated score—switch to Degree-job fit for 100% empirical NY Fed data, or AI leverage for problem-solving + hands-on resilience."
+  }
+};
+
+const PAY_CFG = {
+  early: {
+    label: "Early-career pay (ages 22–27)",
+    mid: 58000,
+    full:  { min: 40000, max: 95000, ticks:[40000,50000,60000,70000,80000,90000] },
+    focus: { min: 40000, max: 66000, ticks:[40000,45000,50000,55000,60000,65000] }
+  },
+  mid: {
+    label: "Mid-career pay (ages 35–45)",
+    mid: 87000,
+    full:  { min: 48000, max: 140000, ticks:[50000,60000,70000,80000,90000,100000,110000,120000,130000,140000] },
+    focus: { min: 50000, max: 104000, ticks:[50000,60000,70000,80000,90000,100000] }
+  }
+};
+
+const state = {
+  xMode: "jobfit",
+  payMode: "early",
+  zoomMode: "full",
+  colorMode: "school",
+  layoutMode: "exact",
+  showBench: false,
+  filterKey: null,
+  query: "",
+  hovered: null,
+  pinned: null
+};
+
+const W=1440, H=1120, M={l:74,r:40,t:64,b:72};
+const RMAX=42, NMAX=780, BENCH_R=8.5;
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById('chart');
+const tip=document.getElementById('tip');
+const fmtK=n=>"$"+Math.round(n/1000)+"k";
+
+function el(t,a={},p){
+  const e=document.createElementNS(NS,t);
+  for(const k in a) e.setAttribute(k,a[k]);
+  if(p) p.appendChild(e);
+  return e;
+}
+
+function getPay(d){ return state.payMode==="early" ? d.earlyPay : d.midPay; }
+function getX(d){ return X_CFG[state.xMode].val(d); }
+function getQuadKey(d){
+  const p=getPay(d), pmid=PAY_CFG[state.payMode].mid;
+  const xv=getX(d), xmid=X_CFG[state.xMode].mid;
+  return xv>=xmid ? (p>=pmid?"hu":"lu") : (p>=pmid?"hx":"lx");
+}
+function getColorVar(d){
+  if(d.notAtSchool) return "--s-bench";
+  return state.colorMode==="school" ? SCHOOL_MAP[d.school].css : QUAD_CSS[getQuadKey(d)];
+}
+function getGroupKey(d){
+  if(d.notAtSchool) return state.colorMode==="school" ? "Not offered at Cal Poly" : getQuadKey(d);
+  return state.colorMode==="school" ? d.school : getQuadKey(d);
+}
+function sr(d){
+  if(d.notAtSchool) return BENCH_R;
+  return Math.max(3.2, Math.sqrt(d.n/NMAX)*RMAX);
+}
+
+function getScales(){
+  const xcfg = X_CFG[state.xMode];
+  const pcfg = PAY_CFG[state.payMode];
+  const rng = pcfg[state.zoomMode];
+  const sx = v => M.l + ((v - xcfg.min) / (xcfg.max - xcfg.min)) * (W - M.l - M.r);
+  const sy = p => H - M.b - ((p - rng.min) / (rng.max - rng.min)) * (H - M.t - M.b);
+  return { sx, sy, xcfg, pmin:rng.min, pmax:rng.max, pmid:pcfg.mid, pticks:rng.ticks };
+}
+
+function renderLegend(){
+  const leg=document.getElementById('legend');
+  leg.innerHTML="";
+  const items = state.colorMode==="school" ? SCHOOLS : X_CFG[state.xMode].quadLabels;
+  items.forEach(it=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='pill'+(state.filterKey===it.key?' active':(state.filterKey?' dimmed':''));
+    btn.innerHTML=`<i class="sw" style="background:var(${it.css})"></i>${it.label}`;
+    btn.title=`Click to filter by ${it.label}`;
+    btn.addEventListener('click',()=>{
+      state.filterKey = state.filterKey===it.key ? null : it.key;
+      renderLegend();
+      applyHighlights();
+    });
+    leg.appendChild(btn);
+  });
+
+  const bBtn=document.createElement('button');
+  bBtn.type='button';
+  bBtn.className='pill bench-toggle'+(state.showBench?' on':'');
+  bBtn.innerHTML=`<i class="sw-dia"></i>Not offered at Cal Poly (2)`;
+  bBtn.title="Toggle notable national degrees not offered at Cal Poly SLO (Chemical Engineering, Nursing)";
+  bBtn.addEventListener('click',()=>{
+    state.showBench = !state.showBench;
+    if(!state.showBench && state.pinned && state.pinned.notAtSchool){ state.pinned=null; hideTip(); }
+    renderLegend();
+    renderChart();
+    renderTable();
+  });
+  leg.appendChild(bBtn);
+
+  const hint=document.createElement('span');
+  hint.className='hint-inline';
+  hint.textContent = state.filterKey ? "Filtered — click active pill to reset" : "Click pills to filter · Hover or click any point";
+  leg.appendChild(hint);
+}
+
+function renderChart(){
+  svg.innerHTML="";
+  const { sx, sy, xcfg, pmin, pmax, pmid, pticks } = getScales();
+  const pcfg = PAY_CFG[state.payMode];
+  document.getElementById('subtitle').textContent =
+    `All 67 active Cal Poly SLO bachelor's majors · ${pcfg.label} × ${xcfg.subLabel} · Bubble size = 2023-24 grads (IPEDS)${state.showBench ? " · ◇ = not offered at Cal Poly" : ""}`;
+  document.getElementById('xFoot').textContent = xcfg.foot;
+
+  const gAxes=el('g',{},svg);
+  const gBub=el('g',{},svg);
+  const gLbl=el('g',{},svg);
+  const gDyn=el('g',{},svg);
+
+  pticks.forEach(p=>{
+    const y=sy(p);
+    el('line',{x1:M.l,x2:W-M.r,y1:y,y2:y,stroke:"var(--grid)","stroke-width":1},gAxes);
+    const t=el('text',{x:M.l-10,y:y+4,"text-anchor":"end","font-size":11,fill:"var(--ink3)"},gAxes);
+    t.textContent=fmtK(p);
+  });
+
+  const midY=sy(pmid), midX=sx(xcfg.mid);
+  xcfg.ticks.forEach(v=>{
+    const x=sx(v);
+    const t=el('text',{x,y:midY+18,"text-anchor":"middle","font-size":10,fill:"var(--ink3)"},gAxes);
+    t.textContent=xcfg.fmtTick(v);
+    el('line',{x1:x,x2:x,y1:midY-4,y2:midY+4,stroke:"var(--axis)"},gAxes);
+  });
+  el('line',{x1:M.l,x2:W-M.r,y1:midY,y2:midY,stroke:"var(--axis)","stroke-width":1.4},gAxes);
+  el('line',{x1:midX,x2:midX,y1:M.t,y2:H-M.b,stroke:"var(--axis)","stroke-width":1.4},gAxes);
+
+  const T=(x,y,s,a,parent=gAxes)=>{const t=el('text',Object.assign({x,y},a),parent);t.textContent=s;return t;};
+  T(midX+10,M.t-16,"↑ High paying",{"font-size":22,"font-weight":800,fill:"var(--ink)"});
+  T(midX+10,H-M.b+46,"↓ Low paying",{"font-size":22,"font-weight":800,fill:"var(--ink)"});
+  T(M.l,midY-12,xcfg.leftLabel,{"font-size":20.5,"font-weight":800,fill:xcfg.leftColor});
+  T(W-M.r,midY-12,xcfg.rightLabel,{"font-size":20.5,"font-weight":800,fill:xcfg.rightColor,"text-anchor":"end"});
+
+  const ck={"font-size":11,"font-weight":700,fill:"var(--ink3)","letter-spacing":1.05};
+  T(M.l,M.t-16,xcfg.corners.hx,ck);
+  T(W-M.r,M.t-16,xcfg.corners.hu,Object.assign({"text-anchor":"end"},ck));
+  T(M.l,H-M.b+46,xcfg.corners.lx,ck);
+  T(W-M.r,H-M.b+46,xcfg.corners.lu,Object.assign({"text-anchor":"end"},ck));
+  T(M.l+6,midY+33,`midline = ${fmtK(pmid)} all-majors median · ${xcfg.midNote}`,{"font-size":10,fill:"var(--ink3)"});
+
+  const visible = [];
+  const offHigh = [];
+  const offLow = [];
+  D.forEach(d=>{
+    d.g = null; d.lbl = null; d.line = null; d.visible = false;
+    if(d.notAtSchool && !state.showBench) return;
+    const p = getPay(d);
+    d.r = sr(d);
+    d.tx = sx(getX(d));
+    d.ty = sy(p);
+    d.x = d.tx;
+    d.y = d.ty;
+    if(p > pmax) offHigh.push(d);
+    else if(p < pmin) offLow.push(d);
+    else { d.visible = true; visible.push(d); }
+  });
+
+  const offBoxes = [];
+  if(offHigh.length){
+    const minP = Math.min(...offHigh.map(getPay)), maxP = Math.max(...offHigh.map(getPay));
+    const bx = W - M.r - 418, by = M.t + 6, bw = 414, bh = 28;
+    const gOff = el('g',{class:"offrange",tabindex:0},gAxes);
+    el('rect',{x:bx,y:by,width:bw,height:bh},gOff);
+    T(bx+bw/2, by+18, `↑ ${offHigh.length} higher-paying majors (${fmtK(minP)}–${fmtK(maxP)}) · Show full range`, {"text-anchor":"middle"}, gOff);
+    gOff.addEventListener('click',()=>setZoom('full'));
+    offBoxes.push({x:bx-4,y:by-4,w:bw+8,h:bh+8});
+  }
+  if(offLow.length){
+    const bx = M.l + 10, by = H - M.b - 34, bw = 270, bh = 28;
+    const gOff = el('g',{class:"offrange",tabindex:0},gAxes);
+    el('rect',{x:bx,y:by,width:bw,height:bh},gOff);
+    T(bx+bw/2, by+18, `↓ ${offLow.length} lower-paying majors · Show full range`, {"text-anchor":"middle"}, gOff);
+    gOff.addEventListener('click',()=>setZoom('full'));
+    offBoxes.push({x:bx-4,y:by-4,w:bw+8,h:bh+8});
+  }
+
+  // 1:1 true-scale size key INSIDE the SVG (upper-left empty space)
+  const keyX = M.l + 14, keyY = M.t + 14;
+  const gKey = el('g',{},gAxes);
+  T(keyX, keyY + 11, "BUBBLE SIZE (1:1 SCALE · CAL POLY 2023–24 GRADS)", {"font-size":10,"font-weight":700,fill:"var(--ink3)","letter-spacing":0.7}, gKey);
+  const keyBaseY = keyY + 38 + RMAX*2;
+  let kx = keyX + 4;
+  [[25,"25"],[150,"150"],[750,"750"]].forEach(([n,lbl])=>{
+    const r = Math.sqrt(n/NMAX)*RMAX;
+    el('circle',{cx:kx+r, cy:keyBaseY-r, r, fill:"none", stroke:"#878379", "stroke-width":1.2}, gKey);
+    T(kx+r, keyBaseY-2*r-6, lbl, {"text-anchor":"middle","font-size":10.5,"font-weight":600,fill:"var(--ink2)"}, gKey);
+    kx += 2*r + 22;
+  });
+  let keyBottom = keyBaseY + 12;
+  if(state.showBench){
+    const dy = keyBaseY + 22;
+    el('polygon',{points:`${keyX+10},${dy-6.5} ${keyX+16.5},${dy} ${keyX+10},${dy+6.5} ${keyX+3.5},${dy}`,fill:"var(--bg)",stroke:"var(--s-bench)","stroke-width":1.6},gKey);
+    el('circle',{cx:keyX+10,cy:dy,r:1.3,fill:"var(--s-bench)"},gKey);
+    T(keyX+24, dy+4, "Not offered at Cal Poly SLO (NY Fed benchmark, uniform size)", {"font-size":10.5,"font-style":"italic",fill:"var(--ink2)"}, gKey);
+    keyBottom = dy + 14;
+  }
+  const keyBox = { x: keyX - 6, y: keyY - 4, w: state.showBench ? 385 : Math.max(280, kx - keyX) + 8, h: (keyBottom - keyY) + 4 };
+
+  // Positioning pass
+  if(state.layoutMode === "exact"){
+    const groups = new Map();
+    visible.forEach(d=>{
+      const k = `${getX(d)}|${getPay(d)}`;
+      if(!groups.has(k)) groups.set(k,[]);
+      groups.get(k).push(d);
+    });
+    groups.forEach(arr=>{
+      if(arr.length < 2) return;
+      arr.sort((a,b)=>b.r-a.r);
+      const nested = [arr[0]];
+      const fan = [];
+      for(let i=1;i<arr.length;i++){
+        if(!arr[i].notAtSchool && !nested[nested.length-1].notAtSchool && nested[nested.length-1].r - arr[i].r >= 3.2) nested.push(arr[i]);
+        else fan.push(arr[i]);
+      }
+      if(!fan.length) return;
+      const lastNested = nested[nested.length-1];
+      if(lastNested.r <= 9){ fan.unshift(nested.pop()); }
+      const step = Math.max(8, Math.min(18, Math.max(...fan.map(d=>d.r))*2 + 2));
+      const start = -((fan.length-1)*step)/2;
+      const onRight = getX(arr[0]) >= xcfg.mid;
+      fan.forEach((d,i)=>{
+        let nx = d.tx + start + i*step;
+        if(onRight) nx = Math.max(midX + 2.5, nx);
+        else nx = Math.min(midX - 2.5, nx);
+        nx = Math.max(M.l + d.r, Math.min(W - M.r - d.r, nx));
+        d.x = nx;
+      });
+    });
+  } else {
+    visible.forEach((d,i)=>{
+      d.x = d.tx + Math.sin(i*12.9898)*1.5;
+      d.y = d.ty + Math.cos(i*78.233)*1.5;
+    });
+    const MAX_DRIFT = 52;
+    for(let it=0; it<260; it++){
+      for(const d of visible){
+        d.x += (d.tx - d.x) * 0.06;
+        d.y += (d.ty - d.y) * 0.06;
+      }
+      for(let i=0;i<visible.length;i++){
+        for(let j=i+1;j<visible.length;j++){
+          const a=visible[i], b=visible[j];
+          let dx=b.x-a.x, dy=b.y-a.y, dist=Math.hypot(dx,dy)||0.01;
+          const min = a.r + b.r + 2.5;
+          if(dist < min){
+            const k=(min-dist)/dist/2;
+            const wa=b.r/(a.r+b.r), wb=a.r/(a.r+b.r);
+            a.x -= dx*k*wa*1.8; a.y -= dy*k*wa*1.8;
+            b.x += dx*k*wb*1.8; b.y += dy*k*wb*1.8;
+          }
+        }
+      }
+      for(const d of visible){
+        const p = getPay(d), xv = getX(d);
+        const yPad = d.r < 16 ? d.r + 2 : 5;
+        if(p >= pmid) d.y = Math.min(d.y, midY - yPad);
+        else d.y = Math.max(d.y, midY + yPad);
+
+        const xPad = d.r < 16 ? d.r + 2 : 5;
+        if(xv > xcfg.mid) d.x = Math.max(d.x, midX + xPad);
+        else if(xv < xcfg.mid) d.x = Math.min(d.x, midX - xPad);
+        else d.x = Math.max(d.x, midX);
+
+        const ddx = d.x - d.tx, ddy = d.y - d.ty, dr = Math.hypot(ddx, ddy);
+        if(dr > MAX_DRIFT){ d.x = d.tx + (ddx/dr)*MAX_DRIFT; d.y = d.ty + (ddy/dr)*MAX_DRIFT; }
+        d.x = Math.max(M.l + d.r, Math.min(W - M.r - d.r, d.x));
+        d.y = Math.max(M.t + d.r, Math.min(H - M.b - d.r, d.y));
+      }
+    }
+  }
+
+  const sorted = [...visible].sort((a,b)=>{
+    if(a.notAtSchool !== b.notAtSchool) return a.notAtSchool ? 1 : -1;
+    return b.r - a.r;
+  });
+
+  sorted.forEach(d=>{
+    const col = `var(${getColorVar(d)})`;
+    const cls = "bub" + (d.notAtSchool ? " bench" : "");
+    const g = el('g',{class:cls, tabindex:0, "aria-label":d.name + (d.notAtSchool ? " (not offered at Cal Poly SLO)" : "")}, gBub);
+
+    if(d.notAtSchool){
+      const s = d.r;
+      el('polygon',{
+        class:"vis",
+        points:`${d.x},${d.y-s} ${d.x+s},${d.y} ${d.x},${d.y+s} ${d.x-s},${d.y}`
+      }, g);
+      el('circle',{cx:d.x, cy:d.y, r:1.6, fill:"var(--s-bench)", "pointer-events":"none"}, g);
+      el('circle',{cx:d.x, cy:d.y, r:12, fill:"transparent", stroke:"none"}, g);
+    } else {
+      const vis = el('circle',{class:"vis", cx:d.x, cy:d.y, r:d.r}, g);
+      vis.style.fill = col;
+      vis.style.fillOpacity = state.layoutMode==="exact" ? 0.78 : 0.85;
+      if(d.r < 10){
+        el('circle',{cx:d.x, cy:d.y, r:10.5, fill:"transparent", stroke:"none"}, g);
+      }
+    }
+    d.g = g;
+
+    g.addEventListener('mouseenter',e=>{ state.hovered = d; applyHighlights(); showTip(e,d); });
+    g.addEventListener('mousemove',e=>{ if(state.pinned!==d) positionTip(e); });
+    g.addEventListener('mouseleave',()=>{ state.hovered = null; applyHighlights(); if(!state.pinned) hideTip(); else showPinnedTip(); });
+    g.addEventListener('click',e=>{
+      e.stopPropagation();
+      state.pinned = (state.pinned === d) ? null : d;
+      applyHighlights();
+      if(state.pinned) showTip(e, d, true); else hideTip();
+      renderTableHighlight();
+    });
+    g.addEventListener('focus',()=>{
+      state.hovered = d; applyHighlights();
+      const b=g.getBoundingClientRect(); showTip({clientX:b.right,clientY:b.top},d);
+    });
+    g.addEventListener('blur',()=>{
+      state.hovered = null; applyHighlights();
+      if(!state.pinned) hideTip();
+    });
+  });
+
+  const placed = [];
+  const meas = el('text',{class:"lbl",x:-999,y:-999},svg);
+  const box=(x,y,w,h)=>({x,y,w,h});
+  const hit=(a,b)=>a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
+  const hitsBubble=(bx,self)=>{
+    for(const o of visible){
+      if(o===self) continue;
+      const cx=Math.max(bx.x,Math.min(o.x,bx.x+bx.w));
+      const cy=Math.max(bx.y,Math.min(o.y,bx.y+bx.h));
+      if(Math.hypot(o.x-cx,o.y-cy)<o.r+1.8) return true;
+    }
+    return false;
+  };
+  const chartBox = { x: M.l - 10, y: M.t, w: W - M.l - M.r + 14, h: H - M.t - M.b };
+  const obstacleBoxes = [
+    box(midX-3, M.t, 6, H-M.t-M.b),
+    box(M.l, midY-3, W-M.l-M.r, 6),
+    box(M.l-4, midY-36, 305, 28),
+    box(W-M.r-315, midY-36, 318, 28),
+    box(M.l, midY+8, 520, 32),
+    keyBox,
+    ...offBoxes
+  ];
+
+  const padBox = b => box(b.x - 4, b.y - 2, b.w + 8, b.h + 4);
+
+  const placeLabel = (d) => {
+    const small = !d.notAtSchool && d.r < 8;
+    const lblClass = 'lbl' + (d.notAtSchool ? ' bench' : (small ? ' sm' : ''));
+    const name = d.name + (d.proxy ? " †" : "");
+    meas.setAttribute('class', lblClass);
+    meas.textContent = name;
+    const bb = meas.getBBox();
+    const w = bb.width, h = (small || d.notAtSchool) ? 12.5 : 14.5, pad = 5;
+    const cands = [
+      [d.x+d.r+pad, d.y-h/2, 'start'],
+      [d.x-d.r-pad-w, d.y-h/2, 'end'],
+      [d.x-w/2, d.y-d.r-pad-h, 'middle'],
+      [d.x-w/2, d.y+d.r+pad, 'middle'],
+      [d.x+d.r*0.72+pad, d.y-d.r*0.72-h, 'start'],
+      [d.x-d.r*0.72-pad-w, d.y-d.r*0.72-h, 'end'],
+      [d.x+d.r*0.72+pad, d.y+d.r*0.72, 'start'],
+      [d.x-d.r*0.72-pad-w, d.y+d.r*0.72, 'end']
+    ];
+    if(!d.notAtSchool && d.r > 32 && w < d.r*1.85) cands.unshift([d.x-w/2, d.y-h/2, 'inside']);
+
+    for(const [x,y,mode] of cands){
+      const b = box(x,y,w,h), pb = padBox(b);
+      if(b.x<chartBox.x || b.x+b.w>chartBox.x+chartBox.w || b.y<chartBox.y || b.y+b.h>chartBox.y+chartBox.h) continue;
+      if(placed.some(p=>hit(p,pb)) || obstacleBoxes.some(p=>hit(p,b))) continue;
+      if(mode!=='inside' && hitsBubble(b,d)) continue;
+      placed.push(pb);
+      const t = el('text',{class:lblClass, x, y:y+h-(small?2.5:3.2)}, gLbl);
+      t.textContent = name;
+      d.lbl = t;
+      return;
+    }
+
+    for(const dist of [16,28,42,58,76,96]){
+      for(let k=0;k<16;k++){
+        const ang = k*Math.PI/8;
+        const ex = d.x + Math.cos(ang)*(d.r+dist), ey = d.y + Math.sin(ang)*(d.r+dist);
+        const right = Math.cos(ang) >= 0;
+        const x = right ? ex+3 : ex-w-3, y = ey-h/2;
+        const b = box(x,y,w,h), pb = padBox(b);
+        if(b.x<chartBox.x || b.x+b.w>chartBox.x+chartBox.w || b.y<chartBox.y || b.y+b.h>chartBox.y+chartBox.h) continue;
+        if(placed.some(p=>hit(p,pb)) || obstacleBoxes.some(p=>hit(p,b)) || hitsBubble(b,d)) continue;
+        placed.push(pb);
+        const ln = el('line',{
+          class:'ldr',
+          x1:d.x+Math.cos(ang)*(d.r+1.4), y1:d.y+Math.sin(ang)*(d.r+1.4),
+          x2:ex, y2:ey, stroke:'#9a968c', 'stroke-width':0.85,
+          'stroke-dasharray': d.notAtSchool ? '2 2' : ''
+        }, gLbl);
+        const t = el('text',{class:lblClass, x, y:y+h-(small?2.5:3.2)}, gLbl);
+        t.textContent = name;
+        d.line = ln;
+        d.lbl = t;
+        return;
+      }
+    }
+  };
+
+  const prio = d => d.notAtSchool ? 140 : d.n;
+  [...visible].sort((a,b)=>prio(b)-prio(a)).forEach(placeLabel);
+  meas.remove();
+
+  svg._gDyn = gDyn;
+  applyHighlights();
+}
+
+function matchesFilters(d){
+  if(state.filterKey && getGroupKey(d) !== state.filterKey) return false;
+  if(state.query){
+    const q = state.query;
+    const ok = d.name.toLowerCase().includes(q)
+      || d.school.toLowerCase().includes(q)
+      || d.cat.toLowerCase().includes(q)
+      || d.aiProfile.toLowerCase().includes(q);
+    if(!ok) return false;
+  }
+  return true;
+}
+
+function applyHighlights(){
+  const active = state.hovered || state.pinned;
+  const gDyn = svg._gDyn;
+  if(gDyn) gDyn.innerHTML = "";
+
+  const searchMatches = [];
+  D.forEach(d=>{
+    if(!d.visible || !d.g) return;
+    const keep = matchesFilters(d);
+    const isFocus = active && active === d;
+    const hoverDim = active && active !== d;
+
+    d.g.classList.toggle('dim', !keep);
+    d.g.classList.toggle('hover-dim', keep && hoverDim);
+    d.g.classList.toggle('hl', !!isFocus);
+
+    if(d.lbl){
+      d.lbl.classList.toggle('dim', !keep);
+      d.lbl.classList.toggle('hover-dim', keep && hoverDim);
+      d.lbl.classList.toggle('hl', !!isFocus);
+    }
+    if(d.line){
+      d.line.classList.toggle('dim', !keep);
+      d.line.classList.toggle('hover-dim', keep && hoverDim);
+      d.line.classList.toggle('hl', !!isFocus);
+    }
+    if(state.query && keep && !d.lbl) searchMatches.push(d);
+  });
+
+  const dynList = active && active.visible && !active.lbl ? [active] : searchMatches.slice(0, 8);
+  dynList.forEach(d=>{
+    const name = d.name + (d.proxy ? " †" : "");
+    const t = el('text',{
+      class:'lbl hl',
+      x: d.x > W - 260 ? d.x - d.r - 6 : d.x + d.r + 6,
+      y: d.y + 4,
+      "text-anchor": d.x > W - 260 ? "end" : "start"
+    }, gDyn);
+    t.textContent = name;
+  });
+}
+
+function showTip(e, d, pinned=false){
+  const isEarly = state.payMode === "early";
+  let extraNote = "";
+  if(d.notAtSchool){
+    extraNote = `<div class="note">National NY Fed benchmark — not offered as a bachelor's major at Cal Poly SLO.</div>`;
+  } else if(d.name === "Business Administration"){
+    extraNote = `<div class="note">Orfalea College of Business reports all B.S. in Business Administration concentrations (Accounting, Finance, Information Systems, Marketing, Quant Analysis, Entrepreneurship, Real Estate) together under IPEDS "General business."</div>`;
+  } else if(d.name === "Liberal Studies"){
+    extraNote = `<div class="note">Cal Poly's elementary-teaching preparation major (Bailey College of Science &amp; Math), reported in IPEDS under Liberal Arts &amp; Sciences.</div>`;
+  } else if(d.gradPct >= 50){
+    extraNote = `<div class="note">${d.gradPct}% of graduates earn a graduate degree; NY Fed wage figures above reflect bachelor's-only holders.</div>`;
+  }
+
+  const gradLine = d.notAtSchool
+    ? '<span class="k">Cal Poly grads 2023–24:</span> Not offered at Cal Poly SLO'
+    : `<span class="k">Cal Poly grads 2023–24:</span> ${d.n.toLocaleString()}`;
+
+  tip.innerHTML = `<b>${d.notAtSchool ? "◇ " : ""}${d.name}</b> <span class="k">· ${d.school}</span><br>
+    ${gradLine}<br>
+    <span class="k">Early-career pay (22–27):</span> <span class="${isEarly?'hi':''}">$${d.earlyPay.toLocaleString()}</span>${d.proxy?' †':''}<br>
+    <span class="k">Mid-career pay (35–45):</span> <span class="${!isEarly?'hi':''}">$${d.midPay.toLocaleString()}</span>${d.proxy?' †':''}<br>
+    <span class="k">College-level job rate:</span> <span class="${state.xMode==='jobfit'?'hi':''}">${d.jobFit.toFixed(1)}%</span> <span class="k">(${d.underPct}% underemp)</span><br>
+    <span class="k">Grad degree share:</span> ${d.gradPct}% · <span class="k">NY Fed:</span> ${d.cat}<br>
+    <span class="k">AI leverage &amp; resilience:</span> <span class="${state.xMode==='ai'?'hi':''}">${d.aiLev}/100</span> · <span class="k">Editorial:</span> <span class="${state.xMode==='editorial'?'hi':''}">${d.use}/100</span><br>
+    <span class="tag">${d.aiProfile}</span>${extraNote}
+    ${pinned ? '<div class="pin">Pinned — click background or press Esc to close</div>' : ''}`;
+  tip.style.display = 'block';
+  positionTip(e);
+}
+
+function showPinnedTip(){
+  const d = state.pinned;
+  if(!d || !d.visible || !d.g){ hideTip(); return; }
+  const b = d.g.getBoundingClientRect();
+  showTip({ clientX: b.right, clientY: b.top }, d, true);
+}
+
+function positionTip(e){
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = e.clientX + 16, y = e.clientY + 14;
+  if(x + tw > innerWidth - 10) x = Math.max(10, e.clientX - tw - 16);
+  if(y + th > innerHeight - 10) y = Math.max(10, e.clientY - th - 14);
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
+}
+
+function hideTip(){ tip.style.display = 'none'; }
+
+function bindSeg(id, onChange){
+  const wrap = document.getElementById(id);
+  wrap.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      wrap.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+      onChange(btn.dataset.val);
+    });
+  });
+}
+
+function setZoom(val){
+  state.zoomMode = val;
+  document.querySelectorAll('#zoomSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===val));
+  state.pinned = null; hideTip();
+  renderChart();
+}
+
+bindSeg('xSeg', val=>{ state.xMode = val; state.pinned = null; hideTip(); if(state.colorMode==='quadrant') renderLegend(); renderChart(); });
+bindSeg('paySeg', val=>{ state.payMode = val; state.pinned = null; hideTip(); renderChart(); });
+bindSeg('zoomSeg', val=>{ setZoom(val); });
+bindSeg('colorSeg', val=>{ state.colorMode = val; state.filterKey = null; renderLegend(); renderChart(); renderTable(); });
+bindSeg('layoutSeg', val=>{ state.layoutMode = val; state.pinned = null; hideTip(); renderChart(); });
+
+document.getElementById('q').addEventListener('input', e=>{
+  state.query = e.target.value.trim().toLowerCase();
+  applyHighlights();
+});
+
+svg.addEventListener('click', ()=>{
+  if(state.pinned){ state.pinned = null; hideTip(); applyHighlights(); renderTableHighlight(); }
+});
+window.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && state.pinned){
+    state.pinned = null; hideTip(); applyHighlights(); renderTableHighlight();
+  }
+});
+
+// Sortable data table
+const tb = document.querySelector('#tbl tbody');
+let sortK = 'n', sortDir = -1;
+
+function renderTable(){
+  document.getElementById('tblSummary').textContent = state.showBench
+    ? "Show the data table (67 Cal Poly SLO majors + 2 not-at-Cal-Poly benchmarks — click a row to highlight on chart)"
+    : "Show the data table (67 Cal Poly SLO majors — click a row to highlight on chart)";
+
+  document.querySelectorAll('#tbl th').forEach(th=>{
+    th.classList.toggle('sorted', th.dataset.k === sortK);
+    th.classList.toggle('asc', th.dataset.k === sortK && sortDir === 1);
+  });
+  const pool = state.showBench ? D : D.filter(d=>!d.notAtSchool);
+  const rows = [...pool].sort((a,b)=>{
+    const A=a[sortK], B=b[sortK];
+    return (typeof A==='string' ? A.localeCompare(B) : A-B) * sortDir;
+  });
+  tb.innerHTML = rows.map(d=>{
+    const mark = d.notAtSchool
+      ? `<i class="dia-sm"></i>`
+      : `<i class="dot-sm" style="background:var(${SCHOOL_MAP[d.school].css})"></i>`;
+    const gTxt = d.notAtSchool ? '—' : d.n.toLocaleString();
+    const cls = (d.notAtSchool ? 'bench-row ' : '') + (state.pinned===d ? 'pinned' : '');
+    return `<tr data-id="${d.id}" class="${cls.trim()}">
+      <td>${mark}${d.name}${d.proxy?' †':''}</td>
+      <td>${d.school}</td>
+      <td class="n">${gTxt}</td>
+      <td class="n">$${d.earlyPay.toLocaleString()}</td>
+      <td class="n">$${d.midPay.toLocaleString()}</td>
+      <td class="n">${d.jobFit.toFixed(1)}%</td>
+      <td class="n">${d.gradPct.toFixed(1)}%</td>
+      <td class="n">${d.aiLev}</td>
+      <td>${d.aiProfile}</td>
+      <td class="n">${d.use}</td>
+      <td>${d.cat}</td>
+    </tr>`;
+  }).join('');
+
+  tb.querySelectorAll('tr').forEach(tr=>{
+    tr.addEventListener('click',()=>{
+      const d = D[Number(tr.dataset.id)];
+      if(!d.visible && state.zoomMode==='focus') setZoom('full');
+      state.pinned = d;
+      applyHighlights();
+      renderTableHighlight();
+      svg.scrollIntoView({behavior:'smooth', block:'center'});
+      setTimeout(()=>showPinnedTip(), 280);
+    });
+  });
+}
+
+function renderTableHighlight(){
+  tb.querySelectorAll('tr').forEach(tr=>{
+    tr.classList.toggle('pinned', !!state.pinned && Number(tr.dataset.id)===state.pinned.id);
+  });
+}
+
+document.querySelectorAll('#tbl th').forEach(th=>th.addEventListener('click',()=>{
+  const k = th.dataset.k;
+  sortDir = (sortK===k) ? -sortDir : (k==='name'||k==='school'||k==='cat'||k==='aiProfile' ? 1 : -1);
+  sortK = k;
+  renderTable();
+}));
+
+(function applyParams(){
+  const p = new URLSearchParams(location.search);
+  if(['jobfit','ai','editorial'].includes(p.get('x'))) state.xMode=p.get('x');
+  if(p.get('pay')==='mid') state.payMode='mid';
+  if(p.get('zoom')==='focus') state.zoomMode='focus';
+  if(p.get('color')==='quadrant') state.colorMode='quadrant';
+  if(p.get('layout')==='declutter') state.layoutMode='declutter';
+  if(p.get('bench')==='1') state.showBench=true;
+  if(p.get('q')){ state.query=p.get('q').trim().toLowerCase(); document.getElementById('q').value=p.get('q'); }
+  document.querySelectorAll('#xSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.xMode));
+  document.querySelectorAll('#paySeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.payMode));
+  document.querySelectorAll('#zoomSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.zoomMode));
+  document.querySelectorAll('#colorSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.colorMode));
+  document.querySelectorAll('#layoutSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.layoutMode));
+})();
+
+renderLegend();
+renderChart();
+renderTable();
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+major,school,grads_2023_24,early_career_pay,mid_career_pay,grad_degree_pct,underemployment_pct,ai_leverage,ai_profile,nyfed_field,pay_is_proxy,usefulness_score,not_at_school
+Business Administration,Business (Orfalea),748,60000,90000,25.3,50.4,66,AI-Augmented Problem Solving,General business,0,68,0
+Mechanical Engineering,Engineering,288,80000,120000,39.1,20.1,91,Physical + Problem Solving,Mechanical engineering,0,92,0
+Computer Science,Engineering,219,87000,120000,32.7,19.1,84,AI-Augmented Problem Solving,Computer science,0,82,0
+Animal Science,"Ag., Food & Env. Sci.",189,46600,79000,36.6,53.5,76,Physical + Problem Solving,Animal & plant sciences,0,62,0
+Architecture,Arch. & Env. Design,172,60000,91000,40.8,25.7,82,Physical + Problem Solving,Architecture,0,74,0
+Psychology,Liberal Arts,156,45000,72000,51.9,48.3,72,Human / Clinical,Psychology,0,56,0
+Biological Sciences,Science & Math,153,45000,83000,64.0,51.1,77,Physical + Problem Solving,Biology,0,62,0
+Env. Mgmt. & Protection,"Ag., Food & Env. Sci.",138,50000,80000,31.9,50.5,74,Physical + Problem Solving,Environmental studies,1,60,0
+Civil Engineering,Engineering,126,75000,115000,37.1,15.6,94,Physical + Problem Solving,Civil engineering,0,94,0
+Construction Management,Arch. & Env. Design,126,75000,120000,12.2,17.9,92,Physical + Problem Solving,Construction services,0,93,0
+Agricultural Business,"Ag., Food & Env. Sci.",118,56000,80000,22.5,57.1,72,Physical + Problem Solving,Agriculture,0,68,0
+Political Science,Liberal Arts,98,52000,100000,52.7,48.7,58,Mixed / Strategy & Interpretation,Political science,0,50,0
+Aerospace Engineering,Engineering,95,85000,130000,45.5,14.7,90,Physical + Problem Solving,Aerospace engineering,0,90,0
+Experience Industry Mgmt.,"Ag., Food & Env. Sci.",93,45000,75000,36.1,58.1,70,Human / Clinical,Leisure & hospitality,0,56,0
+Communication Studies,Liberal Arts,86,52000,88000,24.7,53.0,46,High Content-Automation Exposure,Communications,0,46,0
+Journalism,Liberal Arts,86,49000,87000,26.3,43.3,40,High Content-Automation Exposure,Journalism,0,36,0
+Biomedical Engineering,Engineering,84,75000,105000,46.3,26.4,91,Physical + Problem Solving,Misc. engineering,1,90,0
+Liberal Studies,Science & Math,82,45000,75000,30.9,54.6,76,Human / Clinical,Liberal arts,0,58,0
+Graphic Communication,Liberal Arts,81,50000,80000,13.0,37.1,56,Mixed / Strategy & Interpretation,Commercial art & graphic design,1,52,0
+Computer Engineering,Engineering,80,90000,131000,39.4,15.8,88,Physical + Problem Solving,Computer engineering,0,90,0
+Electrical Engineering,Engineering,76,82000,123000,47.7,21.1,92,Physical + Problem Solving,Electrical engineering,0,94,0
+Kinesiology,Science & Math,76,46000,80000,59.5,46.9,88,Human / Clinical,Misc. biological sciences,1,72,0
+Industrial Engineering,Engineering,69,83000,100000,40.6,31.7,85,Physical + Problem Solving,Industrial engineering,0,89,0
+Mathematics,Science & Math,68,70000,100000,51.3,26.2,82,AI-Augmented Problem Solving,Mathematics,0,80,0
+Wine & Viticulture,"Ag., Food & Env. Sci.",65,56000,80000,22.5,57.1,76,Physical + Problem Solving,Agriculture,1,66,0
+Nutrition,"Ag., Food & Env. Sci.",63,50000,70000,50.6,48.3,78,Human / Clinical,Nutrition sciences,0,66,0
+Art & Design,Liberal Arts,62,45000,72000,22.5,58.9,54,Mixed / Strategy & Interpretation,Fine arts,0,34,0
+History,Liberal Arts,61,47500,80000,51.4,50.1,50,Mixed / Strategy & Interpretation,History,0,36,0
+Materials Engineering,Engineering,59,75000,105000,46.3,26.4,89,Physical + Problem Solving,Misc. engineering,1,86,0
+Sociology,Liberal Arts,58,49900,79000,39.1,52.0,56,Mixed / Strategy & Interpretation,Sociology,0,48,0
+Economics,Business (Orfalea),57,72000,115000,41.6,33.1,78,AI-Augmented Problem Solving,Economics,0,78,0
+English,Liberal Arts,53,48000,76000,46.2,48.5,38,High Content-Automation Exposure,English language,0,34,0
+Public Health,Science & Math,52,50000,67000,52.9,45.1,76,Human / Clinical,Health services,1,70,0
+Child Development,Liberal Arts,50,45000,52000,43.8,22.3,82,Human / Clinical,Early childhood education,0,64,0
+Plant Sciences,"Ag., Food & Env. Sci.",49,46600,79000,36.6,53.5,74,Physical + Problem Solving,Animal & plant sciences,0,62,0
+Statistics,Science & Math,49,70000,100000,51.3,26.2,83,AI-Augmented Problem Solving,Mathematics,1,82,0
+Industrial Tech. & Packaging,Business (Orfalea),47,65000,104000,27.9,44.4,84,Physical + Problem Solving,Engineering technologies,1,80,0
+Architectural Engineering,Arch. & Env. Design,44,75000,115000,37.1,15.6,92,Physical + Problem Solving,Civil engineering,1,90,0
+Food Science,"Ag., Food & Env. Sci.",42,50000,70000,50.6,48.3,80,Physical + Problem Solving,Nutrition sciences,1,70,0
+Landscape Architecture,Arch. & Env. Design,42,60000,91000,40.8,25.7,81,Physical + Problem Solving,Architecture,1,66,0
+Interdisciplinary Studies,Liberal Arts,41,52000,80000,40.4,45.2,54,Mixed / Strategy & Interpretation,Interdisciplinary studies,0,46,0
+Forest & Fire Sciences,"Ag., Food & Env. Sci.",40,50000,80000,31.9,50.5,82,Physical + Problem Solving,Environmental studies,1,70,0
+Software Engineering,Engineering,37,87000,120000,32.7,19.1,84,AI-Augmented Problem Solving,Computer science,1,84,0
+Agricultural Science,"Ag., Food & Env. Sci.",36,56000,80000,22.5,57.1,74,Physical + Problem Solving,Agriculture,0,64,0
+Agricultural Communication,"Ag., Food & Env. Sci.",35,52000,88000,24.7,53.0,52,Mixed / Strategy & Interpretation,Communications,1,48,0
+Physics,Science & Math,34,67000,105000,67.3,29.1,83,Physical + Problem Solving,Physics,0,76,0
+Anthropology & Geography,Liberal Arts,34,45200,75000,39.3,38.0,60,Mixed / Strategy & Interpretation,General social sciences,1,48,0
+BioResource & Ag. Eng.,"Ag., Food & Env. Sci.",32,75000,105000,46.3,26.4,90,Physical + Problem Solving,Misc. engineering,1,86,0
+Environmental Engineering,Engineering,31,75000,105000,46.3,26.4,89,Physical + Problem Solving,Misc. engineering,1,88,0
+Philosophy,Liberal Arts,31,52000,80000,56.9,47.1,60,Mixed / Strategy & Interpretation,Philosophy,0,40,0
+Env. Earth & Soil Sciences,"Ag., Food & Env. Sci.",31,50000,75000,45.6,31.4,80,Physical + Problem Solving,Earth sciences,1,64,0
+Ag. Systems Management,"Ag., Food & Env. Sci.",30,56000,80000,22.5,57.1,78,Physical + Problem Solving,Agriculture,1,68,0
+City & Regional Planning,Arch. & Env. Design,30,55000,80000,47.0,45.5,70,Physical + Problem Solving,Public policy & law,1,62,0
+Biochemistry,Science & Math,29,52000,100000,71.9,42.0,82,Physical + Problem Solving,Biochemistry,0,68,0
+Manufacturing Engineering,Engineering,28,83000,100000,40.6,31.7,90,Physical + Problem Solving,Industrial engineering,1,90,0
+Chemistry,Science & Math,27,50000,86000,67.5,42.8,80,Physical + Problem Solving,Chemistry,0,68,0
+Marine Sciences,Science & Math,24,46000,80000,59.5,46.9,76,Physical + Problem Solving,Misc. biological sciences,1,54,0
+Liberal Arts & Eng. Studies,Liberal Arts,20,52000,80000,40.4,45.2,72,AI-Augmented Problem Solving,Interdisciplinary studies,1,64,0
+Microbiology,Science & Math,20,46000,80000,59.5,46.9,80,Physical + Problem Solving,Misc. biological sciences,1,68,0
+Dairy Science,"Ag., Food & Env. Sci.",18,46600,79000,36.6,53.5,74,Physical + Problem Solving,Animal & plant sciences,1,62,0
+Spanish,Liberal Arts,14,48000,77000,53.1,54.0,42,High Content-Automation Exposure,Foreign language,0,42,0
+General Engineering,Engineering,12,75000,105000,37.1,31.1,88,Physical + Problem Solving,General engineering,0,86,0
+Theatre Arts,Liberal Arts,10,44000,75000,38.4,63.9,60,Mixed / Strategy & Interpretation,Performing arts,0,22,0
+Music,Liberal Arts,9,44000,75000,38.4,63.9,52,Mixed / Strategy & Interpretation,Performing arts,1,24,0
+Comparative Ethnic Studies,Liberal Arts,8,52000,90000,51.2,49.6,48,Mixed / Strategy & Interpretation,Ethnic studies,0,30,0
+World Languages & Cultures,Liberal Arts,1,48000,77000,53.1,54.0,36,High Content-Automation Exposure,Foreign language,0,30,0
+Ecology & Biodiversity,Science & Math,1,45000,83000,64.0,51.1,74,Physical + Problem Solving,Biology,1,56,0
+Chemical Engineering,Not offered at Cal Poly,0,85000,135000,48.1,17.9,90,Physical + Problem Solving,Chemical engineering,0,92,1
+Nursing,Not offered at Cal Poly,0,70000,87000,30.3,12.8,95,Human / Clinical,Nursing,0,96,1

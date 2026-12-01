@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare University Majors: Pay × Job Outcomes</title>
+<style>
+  :root{
+    --bg:#f6f3ea; --panel:#efeae0; --card:#fffdf7;
+    --ink:#1d1d1b; --ink2:#55534d; --ink3:#878379;
+    --grid:#e2ddd0; --axis:#55534d; --accent:#154733;
+    --s-bench:#4e4c46;
+    --q-hu:#1b7f3a; --q-lu:#2c6fbb; --q-hx:#d68214; --q-lx:#c8444d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"DejaVu Sans","Verdana",system-ui,-apple-system,sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:24px 32px 42px}
+
+  /* Header + University Picker */
+  .head-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .title-block{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:38px;margin:0;letter-spacing:-.5px;font-weight:800;line-height:1.1}
+  .uni-picker{display:inline-flex;align-items:center;gap:8px}
+  .uni-picker label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3)}
+  select#uniSel{
+    font:inherit;font-size:15px;font-weight:700;color:var(--ink);
+    background:var(--card);border:2px solid var(--accent);border-radius:9px;
+    padding:7px 34px 7px 12px;cursor:pointer;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231d1d1b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center;
+    box-shadow:0 1px 3px rgba(0,0,0,.07)
+  }
+  select#uniSel:focus{outline:3px solid #2c6fbb44}
+
+  /* Dynamic summary stat strip */
+  .stats{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:8px 0 0;font-size:13px;color:var(--ink2)}
+  .stat-pill{
+    display:inline-flex;align-items:center;gap:6px;background:var(--panel);
+    padding:4px 10px;border-radius:7px;font-size:12px;color:var(--ink2);border:1px solid #dfd9cb
+  }
+  .stat-pill b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .sub{color:var(--ink2);font-size:14.5px;margin:7px 0 0;line-height:1.45}
+  .rule{width:110px;height:3px;background:var(--accent);margin:12px 0 11px;border-radius:2px;transition:background .2s}
+
+  /* Toolbar */
+  .toolbar{display:flex;gap:8px 11px;align-items:center;flex-wrap:wrap;margin:10px 0 10px;font-size:12px;color:var(--ink2)}
+  .grp{display:inline-flex;align-items:center;gap:5px}
+  .grp-lbl{font-weight:700;color:var(--ink3);text-transform:uppercase;font-size:10px;letter-spacing:.5px}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid #d5cfc0;border-radius:7px;padding:2px;gap:2px}
+  .seg button{
+    border:none;background:transparent;color:var(--ink2);font:inherit;font-size:11.5px;font-weight:600;
+    padding:4px 7px;border-radius:5px;cursor:pointer;transition:background .12s,color .12s;white-space:nowrap
+  }
+  .seg button:hover{color:var(--ink)}
+  .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.09)}
+  .search-wrap{margin-left:auto;position:relative;display:inline-flex;align-items:center}
+  input[type=search]{
+    font:inherit;font-size:12px;padding:5px 9px;border:1px solid #cfc9ba;border-radius:7px;
+    background:var(--card);width:175px;color:var(--ink)
+  }
+  input[type=search]:focus{outline:2px solid #2c6fbb44;border-color:#2c6fbb}
+
+  /* Interactive legend pills */
+  .legend{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 8px;font-size:11.6px;color:var(--ink2)}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 8.5px;border-radius:999px;
+    border:1px solid #dad4c6;background:var(--card);cursor:pointer;user-select:none;
+    font:inherit;color:var(--ink2);transition:all .12s
+  }
+  .pill:hover{border-color:#b7b0a0;color:var(--ink)}
+  .pill.active{border-color:var(--ink);background:var(--ink);color:#f6f3ea}
+  .pill.dimmed{opacity:.42}
+  .pill.bench-toggle{border-style:dashed;border-color:#8d897e}
+  .pill.bench-toggle.on{border-style:solid;border-color:#4e4c46;background:#eae4d5;color:var(--ink);font-weight:600}
+  .pill-static{display:inline-flex;align-items:center;gap:5px;padding:4px 5px;color:var(--ink3);font-size:11px}
+  .sw{width:9.5px;height:9.5px;border-radius:50%;display:inline-block;flex-shrink:0}
+  .sw-dash{width:9.5px;height:9.5px;border-radius:50%;display:inline-block;border:1.7px dashed #6f6c64;flex-shrink:0}
+  .sw-dia{
+    width:8.5px;height:8.5px;display:inline-block;flex-shrink:0;transform:rotate(45deg);
+    border:1.7px solid #4e4c46;background:var(--bg);margin:0 1px
+  }
+  .hint-inline{margin-left:auto;font-size:11px;color:var(--ink3)}
+
+  /* Chart SVG */
+  svg#chart{width:100%;height:auto;display:block;overflow:visible}
+  .bub{cursor:pointer;transition:opacity .15s}
+  .bub circle.vis{stroke:var(--bg);stroke-width:1.5;transition:stroke-width .12s,fill-opacity .12s}
+  .bub.new circle.vis{fill:var(--bg)!important;fill-opacity:.78!important;stroke-dasharray:2.8 2.2;stroke-width:1.8}
+  .bub.bench polygon.vis{fill:var(--bg);fill-opacity:.9;stroke:var(--s-bench);stroke-width:1.8;transition:stroke-width .12s,fill .12s}
+  .bub.hl circle.vis{stroke:var(--ink)!important;stroke-width:2.4!important;fill-opacity:.96!important}
+  .bub.new.hl circle.vis{stroke:var(--ink)!important;stroke-width:2.2!important}
+  .bub.bench.hl polygon.vis{stroke:var(--ink)!important;stroke-width:2.5!important;fill:#e7e0ce!important}
+  .lbl{
+    font-size:11.8px;font-weight:700;fill:var(--ink);pointer-events:none;
+    paint-order:stroke;stroke:var(--bg);stroke-width:3.4px;stroke-linejoin:round;
+    transition:opacity .15s
+  }
+  .lbl.sm{font-size:10.2px;font-weight:600}
+  .lbl.bench{font-size:11px;font-weight:600;font-style:italic;fill:#4e4c46}
+  .lbl.hl{font-weight:800;fill:#000}
+  .ldr{transition:opacity .15s,stroke .15s,stroke-width .15s;pointer-events:none}
+  .ldr.hl{stroke:var(--ink)!important;stroke-width:1.3!important}
+  .dim{opacity:.14!important}
+  .hover-dim{opacity:.21!important}
+  .offrange{cursor:pointer}
+  .offrange rect{fill:var(--card);stroke:#cfc9ba;stroke-width:1;rx:6}
+  .offrange:hover rect{stroke:var(--ink2)}
+  .offrange text{font-size:11.5px;font-weight:600;fill:var(--ink2)}
+
+  /* Tooltip */
+  .tip{
+    position:fixed;pointer-events:none;background:#1d1d1b;color:#f6f3ea;padding:11px 13px;
+    border-radius:9px;font-size:12px;line-height:1.48;max-width:355px;
+    box-shadow:0 8px 24px rgba(0,0,0,.24);display:none;z-index:20
+  }
+  .tip b{font-size:13.5px;color:#fff}
+  .tip .k{color:#b8b3a6}
+  .tip .hi{color:#ffe08a;font-weight:700}
+  .tip .tag{
+    display:inline-block;margin-top:4px;padding:2px 7px;border-radius:999px;
+    background:#31302c;color:#e8e3d5;font-size:10.5px;font-weight:600;border:1px solid #494741
+  }
+  .tip .note{margin-top:6px;padding-top:6px;border-top:1px solid #383733;color:#d8d3c7;font-size:11px;line-height:1.4}
+  .tip .pin{font-size:10.5px;color:#9c978b;margin-top:5px}
+
+  /* Footer & Table */
+  .foot{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--grid);margin-top:10px;padding-top:11px;font-size:11.5px;color:var(--ink3);line-height:1.6}
+  details{margin-top:20px;font-size:13px}
+  summary{cursor:pointer;font-weight:700;color:var(--ink2);user-select:none}
+  .tbl-wrap{overflow-x:auto;margin-top:10px}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}
+  th{cursor:pointer;color:var(--ink2);font-weight:700;position:sticky;top:0;background:var(--bg);user-select:none}
+  th:hover{color:var(--ink)}
+  th.sorted::after{content:" ▾";font-size:10px}
+  th.sorted.asc::after{content:" ▴"}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tbody tr{cursor:pointer;transition:background .1s}
+  tbody tr:hover{background:#ece6d8}
+  tbody tr.pinned{background:#e4ddc9;font-weight:600}
+  tbody tr.bench-row{color:var(--ink2);font-style:italic}
+  .dot-sm{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .dia-sm{display:inline-block;width:7px;height:7px;transform:rotate(45deg);border:1.6px solid #4e4c46;background:var(--bg);margin:0 7px 0 1px;vertical-align:middle}
+  @media (max-width:960px){
+    .wrap{padding:18px 16px 32px}
+    h1{font-size:28px}
+    .search-wrap{margin-left:0;width:100%}
+    input[type=search]{width:100%}
+    .hint-inline{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head-row">
+    <div class="title-block">
+      <h1 id="pageTitle">University of Oregon majors</h1>
+    </div>
+    <div class="uni-picker">
+      <label for="uniSel">University</label>
+      <select id="uniSel" aria-label="Select university">
+        <option value="uo">University of Oregon</option>
+        <option value="sdsu">San Diego State University</option>
+        <option value="arizona">University of Arizona</option>
+        <option value="calpoly">Cal Poly San Luis Obispo</option>
+      </select>
+    </div>
+  </div>
+  <p class="sub" id="subtitle"></p>
+  <div class="stats" id="statsBar"></div>
+  <div class="rule" id="accentRule"></div>
+
+  <div class="toolbar">
+    <div class="grp">
+      <span class="grp-lbl">X-Axis</span>
+      <div class="seg" id="xSeg" role="group" aria-label="Horizontal axis metric">
+        <button type="button" data-val="jobfit" class="on">Degree-job fit</button>
+        <button type="button" data-val="ai">AI leverage</button>
+        <button type="button" data-val="editorial">Editorial</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-lbl">Pay</span>
+      <div class="seg" id="paySeg" role="group" aria-label="Career stage pay">
+        <button type="button" data-val="early" class="on">Early (22–27)</button>
+        <button type="button" data-val="mid">Mid (35–45)</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-lbl">Range</span>
+      <div class="seg" id="zoomSeg" role="group" aria-label="Pay axis zoom">
+        <button type="button" data-val="full" class="on">Full</button>
+        <button type="button" data-val="focus">Zoom cluster</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-lbl">Color</span>
+      <div class="seg" id="colorSeg" role="group" aria-label="Bubble color encoding">
+        <button type="button" data-val="school" id="schoolColorBtn" class="on">School</button>
+        <button type="button" data-val="quadrant">Quadrant</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-lbl">Layout</span>
+      <div class="seg" id="layoutSeg" role="group" aria-label="Bubble layout mode">
+        <button type="button" data-val="exact" class="on">Exact</button>
+        <button type="button" data-val="declutter">De-clutter</button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input type="search" id="q" placeholder="Find a major or school…" aria-label="Find a major or school">
+    </div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <svg id="chart" viewBox="0 0 1440 1120" role="img" aria-label="Interactive comparison bubble chart of university majors"></svg>
+
+  <div class="foot">
+    <div>
+      Pay &amp; Degree-job fit: median annual earnings for U.S. bachelor's-only holders ages 22–27 (early career) and 35–45 (mid-career), and college-level job rate (100% − underemployment rate, share working in jobs requiring a bachelor's degree) · NY Fed "Labor Market for Recent College Graduates," Feb 2026 update (2024 ACS / O*NET). National figures, not university-specific.<br>
+      † No exact NY Fed field: pay and job-fit use the closest broader field. Horizontal midlines: $58,000 early-career / $87,000 mid-career all-majors medians.<br>
+      <span id="uniFoot"></span>
+    </div>
+    <div id="xFoot"></div>
+  </div>
+
+  <details>
+    <summary id="tblSummary">Show the data table</summary>
+    <div class="tbl-wrap">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th data-k="name">Major</th>
+            <th data-k="school" id="thSchool">School</th>
+            <th data-k="n" class="n" id="thGrads">Grads</th>
+            <th data-k="earlyPay" class="n">Early pay</th>
+            <th data-k="midPay" class="n">Mid pay</th>
+            <th data-k="jobFit" class="n">Job fit %</th>
+            <th data-k="gradPct" class="n">Grad deg %</th>
+            <th data-k="aiLev" class="n">AI lev.</th>
+            <th data-k="aiProfile">AI-era profile</th>
+            <th data-k="use" class="n">Editorial</th>
+            <th data-k="cat">NY Fed field</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const UNIS = {"uo":{"name":"University of Oregon","short":"UO","accent":"#154733","gradYear":"2024\u201325","gradSource":"IPEDS 2024\u201325 via NCES College Navigator","groupLabel":"UO School","nmax":600,"rmax":42,"keyTicks":[[25,"25"],[150,"150"],[600,"600"]],"defaultBench":true,"benchLabel":"Not offered at UO (9)","benchNote":"National NY Fed benchmark \u2014 not offered as a bachelor's major at UO.","earlyMin":40000,"midMin":52000,"schools":[{"key":"Arts & Sciences","label":"Arts & Sciences","color":"#2c6fbb"},{"key":"Business","label":"Business","color":"#1f7a44"},{"key":"Journalism","label":"Journalism & Comm.","color":"#d68214"},{"key":"Design","label":"Design","color":"#864ba3"},{"key":"Education","label":"Education","color":"#0e8588"},{"key":"Music & Dance","label":"Music & Dance","color":"#c8444d"}],"footNote":"UO's single Business Administration degree (598 grads) bundles concentrations (Finance, Analytics, Marketing, Management) under IPEDS \"General business.\" Dashed rings = new UO majors with 0 grads yet. Hollow diamonds (\u25c7) = 9 major national degrees not offered at UO.","majorNotes":{"Business Administration":"Bundles UO Business concentrations (Finance, Analytics, Marketing, Management) under the \"General business\" median."},"data":[["Business Administration",598,60000,90000,25.3,50.4,66,"AI-Augmented Problem Solving","General business",0,68,"Business",0,0],["Accounting",134,68000,97000,33.7,21.2,74,"AI-Augmented Problem Solving","Accounting",0,72,"Business",0,0],["Advertising",274,60000,92000,22.8,38.1,44,"High Content-Automation Exposure","Advertising & public relations",0,42,"Journalism",0,0],["Public Relations",150,60000,92000,22.8,38.1,43,"High Content-Automation Exposure","Advertising & public relations",0,42,"Journalism",0,0],["Journalism",124,49000,87000,26.3,43.3,40,"High Content-Automation Exposure","Journalism",0,36,"Journalism",0,0],["Media Studies",17,50000,80000,19.3,52.1,36,"High Content-Automation Exposure","Mass media",0,34,"Journalism",0,0],["Psychology",411,45000,72000,51.9,48.3,72,"Human / Clinical","Psychology",0,56,"Arts & Sciences",0,0],["General Social Science",262,45200,75000,39.3,38.0,54,"Mixed / Strategy & Interpretation","General social sciences",0,46,"Arts & Sciences",0,0],["Political Science",164,52000,100000,52.7,48.7,58,"Mixed / Strategy & Interpretation","Political science",0,50,"Arts & Sciences",0,0],["Economics",109,72000,115000,41.6,33.1,78,"AI-Augmented Problem Solving","Economics",0,78,"Arts & Sciences",0,0],["Sociology",81,49900,79000,39.1,52.0,56,"Mixed / Strategy & Interpretation","Sociology",0,48,"Arts & Sciences",0,0],["Anthropology",59,45000,65000,48.2,55.3,56,"Mixed / Strategy & Interpretation","Anthropology",0,36,"Arts & Sciences",0,0],["Geography",20,50000,88000,34.7,43.0,66,"AI-Augmented Problem Solving","Geography",0,52,"Arts & Sciences",0,0],["Spatial Data Science",10,50000,88000,34.7,43.0,76,"AI-Augmented Problem Solving","Geography",1,70,"Arts & Sciences",0,0],["Global Studies",49,64000,90000,46.3,45.2,54,"Mixed / Strategy & Interpretation","International affairs",1,40,"Arts & Sciences",0,0],["Human Physiology",203,46000,80000,59.5,46.9,88,"Human / Clinical","Misc. biological sciences",1,72,"Arts & Sciences",0,0],["Biology",86,45000,83000,64.0,51.1,77,"Physical + Problem Solving","Biology",0,62,"Arts & Sciences",0,0],["Neuroscience",51,46000,80000,59.5,46.9,79,"Physical + Problem Solving","Misc. biological sciences",1,64,"Arts & Sciences",0,0],["Biochemistry",36,52000,100000,71.9,42.0,82,"Physical + Problem Solving","Biochemistry",0,68,"Arts & Sciences",0,0],["Marine Biology",35,46000,80000,59.5,46.9,76,"Physical + Problem Solving","Misc. biological sciences",1,50,"Arts & Sciences",0,0],["Multidisciplinary Science",65,46000,80000,59.5,46.9,73,"Physical + Problem Solving","Misc. biological sciences",1,56,"Arts & Sciences",0,0],["Computer Science",94,87000,120000,32.7,19.1,84,"AI-Augmented Problem Solving","Computer science",0,82,"Arts & Sciences",0,0],["Data Science",54,70000,100000,51.3,26.2,82,"AI-Augmented Problem Solving","Mathematics",1,80,"Arts & Sciences",0,0],["Mathematics",28,70000,100000,51.3,26.2,82,"AI-Augmented Problem Solving","Mathematics",0,80,"Arts & Sciences",0,0],["Math & Computer Science",7,87000,120000,32.7,19.1,84,"AI-Augmented Problem Solving","Computer science",1,82,"Arts & Sciences",0,0],["Physics",24,67000,105000,67.3,29.1,83,"Physical + Problem Solving","Physics",0,76,"Arts & Sciences",0,0],["Chemistry",23,50000,86000,67.5,42.8,80,"Physical + Problem Solving","Chemistry",0,68,"Arts & Sciences",0,0],["Earth Sciences",22,50000,75000,45.6,31.4,80,"Physical + Problem Solving","Earth sciences",0,60,"Arts & Sciences",0,0],["Environmental Science",59,50000,80000,31.9,50.5,78,"Physical + Problem Solving","Environmental studies",1,58,"Arts & Sciences",0,0],["Environmental Studies",119,50000,80000,31.9,50.5,62,"Mixed / Strategy & Interpretation","Environmental studies",0,48,"Arts & Sciences",0,0],["English",66,48000,76000,46.2,48.5,38,"High Content-Automation Exposure","English language",0,34,"Arts & Sciences",0,0],["History",58,47500,80000,51.4,50.1,50,"Mixed / Strategy & Interpretation","History",0,36,"Arts & Sciences",0,0],["Philosophy",28,52000,80000,56.9,47.1,60,"Mixed / Strategy & Interpretation","Philosophy",0,40,"Arts & Sciences",0,0],["Religious Studies",2,41600,66000,46.4,47.5,48,"Mixed / Strategy & Interpretation","Theology & religion",1,26,"Arts & Sciences",0,0],["Judaic Studies",1,41600,66000,46.4,47.5,46,"Mixed / Strategy & Interpretation","Theology & religion",1,24,"Arts & Sciences",0,0],["Humanities",6,45000,75000,30.9,54.6,46,"Mixed / Strategy & Interpretation","Liberal arts",1,28,"Arts & Sciences",0,0],["Classics",5,48000,77000,53.1,54.0,30,"High Content-Automation Exposure","Foreign language",1,20,"Arts & Sciences",0,0],["Comparative Literature",10,48000,76000,46.2,48.5,32,"High Content-Automation Exposure","English language",1,24,"Arts & Sciences",0,0],["Medieval Studies",1,47500,80000,51.4,50.1,30,"High Content-Automation Exposure","History",1,18,"Arts & Sciences",0,0],["Folklore & Public Culture",5,45000,75000,30.9,54.6,46,"Mixed / Strategy & Interpretation","Liberal arts",1,22,"Arts & Sciences",0,0],["Linguistics",20,48000,77000,53.1,54.0,44,"High Content-Automation Exposure","Foreign language",1,40,"Arts & Sciences",0,0],["Spanish",27,48000,77000,53.1,54.0,42,"High Content-Automation Exposure","Foreign language",0,42,"Arts & Sciences",0,0],["Japanese",14,48000,77000,53.1,54.0,36,"High Content-Automation Exposure","Foreign language",0,30,"Arts & Sciences",0,0],["Chinese",4,48000,77000,53.1,54.0,38,"High Content-Automation Exposure","Foreign language",0,32,"Arts & Sciences",0,0],["French",2,48000,77000,53.1,54.0,33,"High Content-Automation Exposure","Foreign language",0,28,"Arts & Sciences",0,0],["German",2,48000,77000,53.1,54.0,33,"High Content-Automation Exposure","Foreign language",0,28,"Arts & Sciences",0,0],["Italian",1,48000,77000,53.1,54.0,32,"High Content-Automation Exposure","Foreign language",0,25,"Arts & Sciences",0,0],["Romance Languages",3,48000,77000,53.1,54.0,34,"High Content-Automation Exposure","Foreign language",0,29,"Arts & Sciences",0,0],["Asian Studies",2,52000,90000,51.2,49.6,47,"Mixed / Strategy & Interpretation","Ethnic studies",1,30,"Arts & Sciences",0,0],["Latin American Studies",1,52000,90000,51.2,49.6,47,"Mixed / Strategy & Interpretation","Ethnic studies",1,31,"Arts & Sciences",0,0],["Russian & Eurasian Studies",1,52000,90000,51.2,49.6,46,"Mixed / Strategy & Interpretation","Ethnic studies",1,29,"Arts & Sciences",0,0],["Native American & Indigenous Studies",3,52000,90000,51.2,49.6,52,"Mixed / Strategy & Interpretation","Ethnic studies",0,30,"Arts & Sciences",0,0],["Ethnic Studies",9,52000,90000,51.2,49.6,48,"Mixed / Strategy & Interpretation","Ethnic studies",0,30,"Arts & Sciences",0,0],["Women's, Gender & Sexuality Studies",11,52000,90000,51.2,49.6,47,"Mixed / Strategy & Interpretation","Ethnic studies",1,28,"Arts & Sciences",0,0],["Cinema Studies",60,50000,80000,19.3,52.1,46,"Mixed / Strategy & Interpretation","Mass media",1,34,"Arts & Sciences",0,0],["Theater Arts",12,44000,75000,38.4,63.9,60,"Mixed / Strategy & Interpretation","Performing arts",0,22,"Arts & Sciences",0,0],["Communication Disorders & Sciences",39,50000,70000,53.4,39.1,90,"Human / Clinical","Treatment therapy",1,80,"Education",0,0],["Educational Foundations",104,45000,56000,51.7,28.1,80,"Human / Clinical","General education",1,62,"Education",0,0],["Family & Human Services",81,43000,60000,53.8,30.1,82,"Human / Clinical","Social services",1,66,"Education",0,0],["Planning, Public Policy & Mgmt",72,55000,80000,47.0,45.5,68,"AI-Augmented Problem Solving","Public policy & law",1,56,"Design",0,0],["Architecture",65,60000,91000,40.8,25.7,82,"Physical + Problem Solving","Architecture",0,74,"Design",0,0],["Interior Architecture",13,60000,91000,40.8,25.7,74,"Physical + Problem Solving","Architecture",1,62,"Design",0,0],["Landscape Architecture",14,60000,91000,40.8,25.7,81,"Physical + Problem Solving","Architecture",1,66,"Design",0,0],["Environmental Design",12,60000,91000,40.8,25.7,72,"Physical + Problem Solving","Architecture",1,54,"Design",0,0],["Product Design",33,50000,80000,13.0,37.1,74,"Physical + Problem Solving","Commercial art & graphic design",1,60,"Design",0,0],["Art & Technology",62,50000,80000,13.0,37.1,44,"High Content-Automation Exposure","Commercial art & graphic design",1,44,"Design",0,0],["Art",85,45000,72000,22.5,58.9,52,"Mixed / Strategy & Interpretation","Fine arts",0,28,"Design",0,0],["Art History",11,45000,91000,47.8,45.3,45,"Mixed / Strategy & Interpretation","Art history",0,24,"Design",0,0],["Music",34,44000,75000,38.4,63.9,52,"Mixed / Strategy & Interpretation","Performing arts",1,24,"Music & Dance",0,0],["Music Performance",11,44000,75000,38.4,63.9,58,"Mixed / Strategy & Interpretation","Performing arts",1,18,"Music & Dance",0,0],["Jazz Studies",7,44000,75000,38.4,63.9,56,"Mixed / Strategy & Interpretation","Performing arts",1,17,"Music & Dance",0,0],["Music Composition",2,44000,75000,38.4,63.9,36,"High Content-Automation Exposure","Performing arts",1,20,"Music & Dance",0,0],["Music Education",16,48000,60000,59.9,24.5,78,"Human / Clinical","Misc. education",1,60,"Music & Dance",0,0],["Dance",12,44000,75000,38.4,63.9,62,"Mixed / Strategy & Interpretation","Performing arts",0,19,"Music & Dance",0,0],["Cybersecurity",0,87000,120000,32.7,19.1,86,"AI-Augmented Problem Solving","Computer science",1,84,"Arts & Sciences",1,0],["Materials Science & Tech",0,60000,81000,54.0,22.5,84,"Physical + Problem Solving","Misc. physical sciences",1,66,"Arts & Sciences",1,0],["Child Behavioral Health",0,45000,72000,51.9,48.3,84,"Human / Clinical","Psychology",1,62,"Education",1,0],["Popular Music",0,44000,75000,38.4,63.9,48,"Mixed / Strategy & Interpretation","Performing arts",1,22,"Music & Dance",1,0],["Computer Engineering",0,90000,131000,39.4,15.8,88,"Physical + Problem Solving","Computer Engineering",0,90,"Not offered at UO",0,1],["Chemical Engineering",0,85000,135000,48.1,17.9,90,"Physical + Problem Solving","Chemical Engineering",0,92,"Not offered at UO",0,1],["Aerospace Engineering",0,85000,130000,45.5,14.7,90,"Physical + Problem Solving","Aerospace Engineering",0,90,"Not offered at UO",0,1],["Electrical Engineering",0,82000,123000,47.7,21.1,92,"Physical + Problem Solving","Electrical Engineering",0,94,"Not offered at UO",0,1],["Mechanical Engineering",0,80000,120000,39.1,20.1,91,"Physical + Problem Solving","Mechanical Engineering",0,92,"Not offered at UO",0,1],["Industrial Engineering",0,83000,100000,40.6,31.7,85,"Physical + Problem Solving","Industrial Engineering",0,89,"Not offered at UO",0,1],["Civil Engineering",0,75000,115000,37.1,15.6,94,"Physical + Problem Solving","Civil Engineering",0,94,"Not offered at UO",0,1],["Construction Services",0,75000,120000,12.2,17.9,92,"Physical + Problem Solving","Construction Services",0,93,"Not offered at UO",0,1],["Nursing",0,70000,87000,30.3,12.8,95,"Human / Clinical","Nursing",0,96,"Not offered at UO",0,1]]},"sdsu":{"name":"San Diego State University","short":"SDSU","accent":"#a6192e","gradYear":"2023\u201324","gradSource":"IPEDS 2023\u201324 via Data USA","groupLabel":"SDSU College","nmax":2200,"rmax":46,"keyTicks":[[50,"50"],[400,"400"],[2000,"2,000"]],"defaultBench":false,"benchLabel":"Not offered at SDSU (3)","benchNote":"National NY Fed benchmark \u2014 not offered as a bachelor's major at SDSU.","earlyMin":40000,"midMin":48000,"schools":[{"key":"Engineering","label":"Engineering","color":"#c6472c"},{"key":"Sciences","label":"Sciences","color":"#0e8588"},{"key":"Business","label":"Business (Fowler)","color":"#1f7a44"},{"key":"Health & Human Services","label":"Health & Human Svcs","color":"#864ba3"},{"key":"Arts & Letters","label":"Arts & Letters","color":"#2c6fbb"},{"key":"Prof. Studies & Fine Arts","label":"Prof. Studies & Fine Arts","color":"#d68214"},{"key":"Education","label":"Education","color":"#6a8e23"}],"footNote":"Fowler College of Business reports all B.S. in Business Administration emphases (Accounting, Finance, Information Systems, Management, Marketing, Real Estate \u2014 2,164 grads) together under IPEDS \"General business.\" Optional hollow diamonds (\u25c7) = Chemical Engineering, Industrial Engineering, Architecture.","majorNotes":{"Business Administration":"Fowler College of Business reports all B.S. in Business Administration emphases (Accounting, Finance, Info Systems, Management, Marketing, Real Estate) together under IPEDS \"General business.\"","Liberal Studies":"SDSU's elementary-teaching preparation major (College of Education), reported in IPEDS under Liberal Arts & Sciences."},"data":[["Business Administration",2164,60000,90000,25.3,50.4,66,"AI-Augmented Problem Solving","General business",0,68,"Business",0,0],["International Business",100,60000,90000,25.3,50.4,64,"AI-Augmented Problem Solving","General business",1,64,"Business",0,0],["Mechanical Engineering",186,80000,120000,39.1,20.1,91,"Physical + Problem Solving","Mechanical engineering",0,92,"Engineering",0,0],["Civil Engineering",144,75000,115000,37.1,15.6,94,"Physical + Problem Solving","Civil engineering",0,94,"Engineering",0,0],["Aerospace Engineering",105,85000,130000,45.5,14.7,90,"Physical + Problem Solving","Aerospace engineering",0,90,"Engineering",0,0],["Electrical Engineering",101,82000,123000,47.7,21.1,92,"Physical + Problem Solving","Electrical engineering",0,94,"Engineering",0,0],["Computer Engineering",70,90000,131000,39.4,15.8,88,"Physical + Problem Solving","Computer engineering",0,90,"Engineering",0,0],["Environmental Engineering",30,75000,105000,46.3,26.4,89,"Physical + Problem Solving","Misc. engineering",1,88,"Engineering",0,0],["Construction Engineering",17,65000,104000,27.9,44.4,88,"Physical + Problem Solving","Engineering technologies",1,86,"Engineering",0,0],["Construction Management",14,75000,120000,12.2,17.9,92,"Physical + Problem Solving","Construction services",0,93,"Engineering",0,0],["Psychology",681,45000,72000,51.9,48.3,72,"Human / Clinical","Psychology",0,56,"Sciences",0,0],["Biology",252,45000,83000,64.0,51.1,77,"Physical + Problem Solving","Biology",0,62,"Sciences",0,0],["Computer Science",221,87000,120000,32.7,19.1,84,"AI-Augmented Problem Solving","Computer science",0,82,"Sciences",0,0],["Chemistry",43,50000,86000,67.5,42.8,80,"Physical + Problem Solving","Chemistry",0,68,"Sciences",0,0],["Environmental Science",33,50000,80000,31.9,50.5,78,"Physical + Problem Solving","Environmental studies",1,58,"Sciences",0,0],["Microbiology",29,46000,80000,59.5,46.9,80,"Physical + Problem Solving","Misc. biological sciences",1,68,"Sciences",0,0],["Mathematics",27,70000,100000,51.3,26.2,82,"AI-Augmented Problem Solving","Mathematics",0,80,"Sciences",0,0],["Statistics",22,70000,100000,51.3,26.2,82,"AI-Augmented Problem Solving","Mathematics",1,82,"Sciences",0,0],["Applied Mathematics",20,70000,100000,51.3,26.2,83,"AI-Augmented Problem Solving","Mathematics",1,82,"Sciences",0,0],["Physics",20,67000,105000,67.3,29.1,83,"Physical + Problem Solving","Physics",0,76,"Sciences",0,0],["Astronomy",6,67000,105000,67.3,29.1,78,"Physical + Problem Solving","Physics",1,66,"Sciences",0,0],["Geological Sciences",6,50000,75000,45.6,31.4,80,"Physical + Problem Solving","Earth sciences",0,60,"Sciences",0,0],["Chemical Physics",1,67000,105000,67.3,29.1,82,"Physical + Problem Solving","Physics",1,74,"Sciences",0,0],["Kinesiology",406,46000,80000,59.5,46.9,88,"Human / Clinical","Misc. biological sciences",1,72,"Health & Human Services",0,0],["Nursing",200,70000,87000,30.3,12.8,95,"Human / Clinical","Nursing",0,96,"Health & Human Services",0,0],["Public Health",170,50000,67000,52.9,45.1,76,"Human / Clinical","Health services",1,70,"Health & Human Services",0,0],["Speech, Language & Hearing Sciences",139,50000,70000,53.4,39.1,90,"Human / Clinical","Treatment therapy",1,80,"Health & Human Services",0,0],["Social Work",80,43000,60000,53.8,30.1,82,"Human / Clinical","Social services",0,66,"Health & Human Services",0,0],["Foods & Nutrition",60,50000,70000,50.6,48.3,78,"Human / Clinical","Nutrition sciences",0,66,"Health & Human Services",0,0],["Gerontology",4,50000,67000,52.9,45.1,80,"Human / Clinical","Health services",1,68,"Health & Human Services",0,0],["Athletic Training",1,46000,80000,59.5,46.9,88,"Human / Clinical","Misc. biological sciences",1,70,"Health & Human Services",0,0],["Criminal Justice",547,50000,80000,24.6,65.8,64,"Human / Clinical","Criminal justice",0,58,"Prof. Studies & Fine Arts",0,0],["Communication",303,52000,88000,24.7,53.0,46,"High Content-Automation Exposure","Communications",0,46,"Prof. Studies & Fine Arts",0,0],["Art",285,45000,72000,22.5,58.9,52,"Mixed / Strategy & Interpretation","Fine arts",0,28,"Prof. Studies & Fine Arts",0,0],["Journalism",121,49000,87000,26.3,43.3,40,"High Content-Automation Exposure","Journalism",0,36,"Prof. Studies & Fine Arts",0,0],["Television, Film & New Media",86,50000,80000,19.3,52.1,46,"Mixed / Strategy & Interpretation","Mass media",1,36,"Prof. Studies & Fine Arts",0,0],["Hospitality & Tourism Mgmt",62,45000,75000,36.1,58.1,70,"Human / Clinical","Leisure & hospitality",0,58,"Prof. Studies & Fine Arts",0,0],["Music Performance",57,44000,75000,38.4,63.9,58,"Mixed / Strategy & Interpretation","Performing arts",1,18,"Prof. Studies & Fine Arts",0,0],["Public Administration",53,55000,80000,47.0,45.5,68,"AI-Augmented Problem Solving","Public policy & law",1,56,"Prof. Studies & Fine Arts",0,0],["Theatre Arts",47,44000,75000,38.4,63.9,60,"Mixed / Strategy & Interpretation","Performing arts",0,22,"Prof. Studies & Fine Arts",0,0],["Health Communication",37,52000,88000,24.7,53.0,54,"Mixed / Strategy & Interpretation","Communications",1,52,"Prof. Studies & Fine Arts",0,0],["Urban Studies",24,55000,80000,47.0,45.5,68,"Physical + Problem Solving","Public policy & law",1,58,"Prof. Studies & Fine Arts",0,0],["Recreation Administration",14,45000,75000,36.1,58.1,68,"Human / Clinical","Leisure & hospitality",0,50,"Prof. Studies & Fine Arts",0,0],["Music",8,44000,75000,38.4,63.9,52,"Mixed / Strategy & Interpretation","Performing arts",1,24,"Prof. Studies & Fine Arts",0,0],["Dance",6,44000,75000,38.4,63.9,62,"Mixed / Strategy & Interpretation","Performing arts",0,19,"Prof. Studies & Fine Arts",0,0],["Musical Theatre",2,44000,75000,38.4,63.9,60,"Mixed / Strategy & Interpretation","Performing arts",1,20,"Prof. Studies & Fine Arts",0,0],["Economics",203,72000,115000,41.6,33.1,78,"AI-Augmented Problem Solving","Economics",0,78,"Arts & Letters",0,0],["Interdisciplinary Studies",169,52000,80000,40.4,45.2,54,"Mixed / Strategy & Interpretation","Interdisciplinary studies",0,46,"Arts & Letters",0,0],["Sociology",164,49900,79000,39.1,52.0,56,"Mixed / Strategy & Interpretation","Sociology",0,48,"Arts & Letters",0,0],["Political Science",135,52000,100000,52.7,48.7,58,"Mixed / Strategy & Interpretation","Political science",0,50,"Arts & Letters",0,0],["English",126,48000,76000,46.2,48.5,38,"High Content-Automation Exposure","English language",0,34,"Arts & Letters",0,0],["History",90,47500,80000,51.4,50.1,50,"Mixed / Strategy & Interpretation","History",0,36,"Arts & Letters",0,0],["Spanish",74,48000,77000,53.1,54.0,42,"High Content-Automation Exposure","Foreign language",0,42,"Arts & Letters",0,0],["Environmental Studies",69,50000,80000,31.9,50.5,62,"Mixed / Strategy & Interpretation","Environmental studies",0,48,"Arts & Letters",0,0],["Anthropology",48,45000,65000,48.2,55.3,56,"Mixed / Strategy & Interpretation","Anthropology",0,36,"Arts & Letters",0,0],["Geography",43,50000,88000,34.7,43.0,66,"AI-Augmented Problem Solving","Geography",0,52,"Arts & Letters",0,0],["Social Science",42,45200,75000,39.3,38.0,54,"Mixed / Strategy & Interpretation","General social sciences",0,46,"Arts & Letters",0,0],["Int'l Security & Conflict Res.",34,64000,90000,46.3,45.2,58,"Mixed / Strategy & Interpretation","International affairs",1,48,"Arts & Letters",0,0],["Philosophy",26,52000,80000,56.9,47.1,60,"Mixed / Strategy & Interpretation","Philosophy",0,40,"Arts & Letters",0,0],["Linguistics",15,48000,77000,53.1,54.0,44,"High Content-Automation Exposure","Foreign language",1,40,"Arts & Letters",0,0],["Japanese",14,48000,77000,53.1,54.0,36,"High Content-Automation Exposure","Foreign language",0,30,"Arts & Letters",0,0],["Chicana & Chicano Studies",12,52000,90000,51.2,49.6,48,"Mixed / Strategy & Interpretation","Ethnic studies",0,30,"Arts & Letters",0,0],["International & Global Studies",11,64000,90000,46.3,45.2,54,"Mixed / Strategy & Interpretation","International affairs",1,40,"Arts & Letters",0,0],["Women's Studies",9,52000,90000,51.2,49.6,47,"Mixed / Strategy & Interpretation","Ethnic studies",1,28,"Arts & Letters",0,0],["Ethnic & Gender Studies (Other)",8,52000,90000,51.2,49.6,47,"Mixed / Strategy & Interpretation","Ethnic studies",0,30,"Arts & Letters",0,0],["Humanities",8,45000,75000,30.9,54.6,46,"Mixed / Strategy & Interpretation","Liberal arts",1,28,"Arts & Letters",0,0],["Africana Studies",6,52000,90000,51.2,49.6,48,"Mixed / Strategy & Interpretation","Ethnic studies",0,30,"Arts & Letters",0,0],["Comparative Literature",6,48000,76000,46.2,48.5,32,"High Content-Automation Exposure","English language",1,24,"Arts & Letters",0,0],["Language, Culture & Society",6,48000,77000,53.1,54.0,46,"Mixed / Strategy & Interpretation","Foreign language",1,34,"Arts & Letters",0,0],["French",5,48000,77000,53.1,54.0,33,"High Content-Automation Exposure","Foreign language",0,28,"Arts & Letters",0,0],["Rhetoric & Writing Studies",5,48000,76000,46.2,48.5,38,"High Content-Automation Exposure","English language",1,34,"Arts & Letters",0,0],["American Indian Studies",3,52000,90000,51.2,49.6,52,"Mixed / Strategy & Interpretation","Ethnic studies",0,30,"Arts & Letters",0,0],["Religious Studies",3,41600,66000,46.4,47.5,48,"Mixed / Strategy & Interpretation","Theology & religion",1,26,"Arts & Letters",0,0],["Latin American Studies",2,52000,90000,51.2,49.6,47,"Mixed / Strategy & Interpretation","Ethnic studies",1,31,"Arts & Letters",0,0],["Classics",2,48000,77000,53.1,54.0,30,"High Content-Automation Exposure","Foreign language",1,20,"Arts & Letters",0,0],["Russian",1,48000,77000,53.1,54.0,33,"High Content-Automation Exposure","Foreign language",0,28,"Arts & Letters",0,0],["Judaic Studies",1,41600,66000,46.4,47.5,46,"Mixed / Strategy & Interpretation","Theology & religion",1,24,"Arts & Letters",0,0],["Liberal Studies",260,45000,75000,30.9,54.6,76,"Human / Clinical","Liberal arts",0,58,"Education",0,0],["Child & Family Development",141,45000,52000,43.8,22.3,82,"Human / Clinical","Early childhood education",0,64,"Education",0,0],["Chemical Engineering",0,85000,135000,48.1,17.9,90,"Physical + Problem Solving","Chemical Engineering",0,92,"Not offered at SDSU",0,1],["Industrial Engineering",0,83000,100000,40.6,31.7,85,"Physical + Problem Solving","Industrial Engineering",0,89,"Not offered at SDSU",0,1],["Architecture",0,60000,91000,40.8,25.7,82,"Physical + Problem Solving","Architecture",0,74,"Not offered at SDSU",0,1]]},"arizona":{"name":"University of Arizona","short":"UA","accent":"#ab0520","gradYear":"2023\u201324","gradSource":"IPEDS 2023\u201324 via Data USA","groupLabel":"UA Division","nmax":550,"rmax":38,"keyTicks":[[25,"25"],[150,"150"],[500,"500"]],"defaultBench":false,"benchLabel":null,"benchNote":"","earlyMin":38000,"midMin":48000,"schools":[{"key":"Engineering & Optics","label":"Engineering & Optics","color":"#c6472c"},{"key":"Science & Computing","label":"Science & Computing","color":"#0e8588"},{"key":"Business (Eller)","label":"Business (Eller)","color":"#1f7a44"},{"key":"Health, Nursing & Medicine","label":"Health, Nursing & Med.","color":"#864ba3"},{"key":"Social, Law & Policy","label":"Social, Law & Policy","color":"#2c6fbb"},{"key":"Agriculture & Life Sci.","label":"Ag. & Life Sciences","color":"#5c8d2b"},{"key":"Humanities & Fine Arts","label":"Humanities & Fine Arts","color":"#d68214"},{"key":"Education","label":"Education","color":"#b84a62"}],"footNote":"Unlike UO, SDSU, and Cal Poly, Eller College of Management reports Finance, MIS, Accounting, Marketing, and Business Management as separate IPEDS majors, and UA offers 15+ engineering fields, Optical Sciences, Nursing, Architecture, Pharmacy, and a B.A. in Law.","majorNotes":{"Pharmaceutical Sciences":"NY Fed's $40k early-career figure reflects bachelor's-only holders (67.4% earn a PharmD or graduate degree, where earnings jump sharply).","Law (B.A.)":"One of the few undergraduate B.A. in Law programs in the U.S.; many grads go on to law school (JD) or policy/compliance roles.","Optical Sciences & Eng.":"Wyant College of Optical Sciences \u2014 one of the premier optics engineering programs in the country."},"data":[["Psychology",510,45000,72000,51.9,48.3,72,"Human / Clinical","Psychology",0,56,"Science & Computing",0,0],["Physiology & Medical Sciences",288,46000,80000,59.5,46.9,88,"Human / Clinical","Misc. biological sciences",1,72,"Health, Nursing & Medicine",0,0],["Human Resources / Org. Mgmt",244,56000,82000,25.3,52.6,64,"Mixed / Strategy & Interpretation","Business management",1,60,"Business (Eller)",0,0],["Nursing",233,70000,87000,30.3,12.8,95,"Human / Clinical","Nursing",0,96,"Health, Nursing & Medicine",0,0],["Computer Science",229,87000,120000,32.7,19.1,84,"AI-Augmented Problem Solving","Computer science",0,82,"Science & Computing",0,0],["Communication",223,52000,88000,24.7,53.0,46,"High Content-Automation Exposure","Communications",0,46,"Social, Law & Policy",0,0],["Marketing",217,60000,100000,19.7,49.3,56,"Mixed / Strategy & Interpretation","Marketing",0,58,"Business (Eller)",0,0],["Interdisciplinary Studies",210,52000,80000,40.4,45.2,54,"Mixed / Strategy & Interpretation","Interdisciplinary studies",0,46,"Social, Law & Policy",0,0],["Law (B.A.)",200,55000,80000,47.0,45.5,68,"AI-Augmented Problem Solving","Public policy & law",1,64,"Social, Law & Policy",0,0],["Finance",190,70000,112000,31.5,27.8,78,"AI-Augmented Problem Solving","Finance",0,76,"Business (Eller)",0,0],["Biology",185,45000,83000,64.0,51.1,77,"Physical + Problem Solving","Biology",0,62,"Science & Computing",0,0],["Political Science",170,52000,100000,52.7,48.7,58,"Mixed / Strategy & Interpretation","Political science",0,50,"Social, Law & Policy",0,0],["Public Health",169,50000,67000,52.9,45.1,76,"Human / Clinical","Health services",1,70,"Health, Nursing & Medicine",0,0],["Management Info. Systems",163,67000,100000,27.9,25.6,82,"AI-Augmented Problem Solving","Information systems & mgmt",0,82,"Business (Eller)",0,0],["Accounting",146,68000,97000,33.7,21.2,74,"AI-Augmented Problem Solving","Accounting",0,72,"Business (Eller)",0,0],["Criminal Justice",138,50000,80000,24.6,65.8,64,"Human / Clinical","Criminal justice",0,58,"Social, Law & Policy",0,0],["Nutritional Sciences",136,50000,70000,50.6,48.3,78,"Human / Clinical","Nutrition sciences",0,66,"Agriculture & Life Sci.",0,0],["Cyber Operations",135,87000,120000,32.7,19.1,86,"AI-Augmented Problem Solving","Computer science",1,86,"Science & Computing",0,0],["Elementary Education",120,45000,55000,50.6,16.2,82,"Human / Clinical","Elementary education",0,70,"Education",0,0],["Psychological Science",116,45000,72000,51.9,48.3,74,"AI-Augmented Problem Solving","Psychology",0,60,"Science & Computing",0,0],["Economics",107,72000,115000,41.6,33.1,78,"AI-Augmented Problem Solving","Economics",0,78,"Business (Eller)",0,0],["Care, Health & Society",107,50000,67000,52.9,45.1,76,"Human / Clinical","Health services",1,64,"Social, Law & Policy",0,0],["Spanish",102,48000,77000,53.1,54.0,42,"High Content-Automation Exposure","Foreign language",0,42,"Humanities & Fine Arts",0,0],["Human Dev. & Family Science",97,48000,65000,35.7,45.6,80,"Human / Clinical","Family & consumer sciences",0,64,"Agriculture & Life Sci.",0,0],["Business Management",96,56000,82000,25.3,52.6,64,"AI-Augmented Problem Solving","Business management",0,64,"Business (Eller)",0,0],["Electrical & Computer Eng.",93,82000,123000,47.7,21.1,92,"Physical + Problem Solving","Electrical engineering",0,94,"Engineering & Optics",0,0],["Neuroscience & Cognitive Sci.",90,46000,80000,59.5,46.9,79,"Physical + Problem Solving","Misc. biological sciences",1,64,"Science & Computing",0,0],["Information Science & Tech.",88,67000,100000,27.9,25.6,80,"AI-Augmented Problem Solving","Information systems & mgmt",1,78,"Science & Computing",0,0],["Studio Art",88,45000,72000,22.5,58.9,52,"Mixed / Strategy & Interpretation","Fine arts",0,28,"Humanities & Fine Arts",0,0],["Mechanical Engineering",84,80000,120000,39.1,20.1,91,"Physical + Problem Solving","Mechanical engineering",0,92,"Engineering & Optics",0,0],["Veterinary Science",82,46600,79000,36.6,53.5,86,"Human / Clinical","Animal & plant sciences",1,74,"Agriculture & Life Sci.",0,0],["Molecular & Cellular Biology",82,45000,83000,64.0,51.1,80,"Physical + Problem Solving","Biology",1,68,"Science & Computing",0,0],["Film & Television",82,50000,80000,19.3,52.1,46,"Mixed / Strategy & Interpretation","Mass media",1,34,"Humanities & Fine Arts",0,0],["Mathematics",73,70000,100000,51.3,26.2,82,"AI-Augmented Problem Solving","Mathematics",0,80,"Science & Computing",0,0],["Pharmaceutical Sciences",73,40000,85000,67.4,30.5,86,"Physical + Problem Solving","Pharmacy",0,76,"Health, Nursing & Medicine",0,0],["Biochemistry",69,52000,100000,71.9,42.0,82,"Physical + Problem Solving","Biochemistry",0,68,"Science & Computing",0,0],["Urban & Regional Development",68,55000,80000,47.0,45.5,68,"Physical + Problem Solving","Public policy & law",1,60,"Social, Law & Policy",0,0],["Literacy, Learning & Leadership",68,45000,56000,51.7,28.1,76,"Human / Clinical","General education",1,60,"Education",0,0],["Retailing & Consumer Science",68,60000,100000,19.7,49.3,56,"Mixed / Strategy & Interpretation","Marketing",1,54,"Agriculture & Life Sci.",0,0],["Intelligence & Info. Operations",65,67000,100000,27.9,25.6,78,"AI-Augmented Problem Solving","Information systems & mgmt",1,74,"Science & Computing",0,0],["History",65,47500,80000,51.4,50.1,50,"Mixed / Strategy & Interpretation","History",0,36,"Social, Law & Policy",0,0],["Journalism",63,49000,87000,26.3,43.3,40,"High Content-Automation Exposure","Journalism",0,36,"Social, Law & Policy",0,0],["Natural Resources",62,50000,80000,31.9,50.5,76,"Physical + Problem Solving","Environmental studies",1,60,"Agriculture & Life Sci.",0,0],["General Studies / Humanities",61,45000,75000,30.9,54.6,46,"Mixed / Strategy & Interpretation","Liberal arts",1,28,"Humanities & Fine Arts",0,0],["Information Science & eSociety",58,50000,80000,19.3,52.1,58,"Mixed / Strategy & Interpretation","Mass media",1,52,"Science & Computing",0,0],["Architecture",57,60000,91000,40.8,25.7,82,"Physical + Problem Solving","Architecture",0,74,"Social, Law & Policy",0,0],["Chemical Engineering",57,85000,135000,48.1,17.9,90,"Physical + Problem Solving","Chemical engineering",0,92,"Engineering & Optics",0,0],["Aerospace Engineering",56,85000,130000,45.5,14.7,90,"Physical + Problem Solving","Aerospace engineering",0,90,"Engineering & Optics",0,0],["Data Science / Informatics",55,70000,100000,51.3,26.2,82,"AI-Augmented Problem Solving","Mathematics",1,80,"Science & Computing",0,0],["Animal Sciences",51,46600,79000,36.6,53.5,76,"Physical + Problem Solving","Animal & plant sciences",0,62,"Agriculture & Life Sci.",0,0],["Environmental Science",50,50000,80000,31.9,50.5,78,"Physical + Problem Solving","Environmental studies",1,58,"Agriculture & Life Sci.",0,0],["Geosciences",50,50000,75000,45.6,31.4,80,"Physical + Problem Solving","Earth sciences",0,60,"Science & Computing",0,0],["Sociology",50,49900,79000,39.1,52.0,56,"Mixed / Strategy & Interpretation","Sociology",0,48,"Social, Law & Policy",0,0],["Creative Writing",49,48000,76000,46.2,48.5,34,"High Content-Automation Exposure","English language",1,28,"Humanities & Fine Arts",0,0],["Biomedical Engineering",48,75000,105000,46.3,26.4,91,"Physical + Problem Solving","Misc. engineering",1,90,"Engineering & Optics",0,0],["Anthropology",48,45000,65000,48.2,55.3,56,"Mixed / Strategy & Interpretation","Anthropology",0,36,"Social, Law & Policy",0,0],["English",47,48000,76000,46.2,48.5,38,"High Content-Automation Exposure","English language",0,34,"Humanities & Fine Arts",0,0],["Philosophy, Politics & Econ.",43,72000,115000,41.6,33.1,70,"AI-Augmented Problem Solving","Economics",1,68,"Social, Law & Policy",0,0],["Entrepreneurship",43,60000,90000,25.3,50.4,68,"AI-Augmented Problem Solving","General business",1,64,"Business (Eller)",0,0],["Statistics & Data Science",41,70000,100000,51.3,26.2,83,"AI-Augmented Problem Solving","Mathematics",1,82,"Science & Computing",0,0],["Speech, Lang. & Hearing Sci.",41,50000,70000,53.4,39.1,90,"Human / Clinical","Treatment therapy",1,80,"Science & Computing",0,0],["Systems Engineering",40,83000,100000,40.6,31.7,88,"Physical + Problem Solving","Industrial engineering",1,88,"Engineering & Optics",0,0],["Dance",40,44000,75000,38.4,63.9,62,"Mixed / Strategy & Interpretation","Performing arts",0,19,"Humanities & Fine Arts",0,0],["Sustainable Built Environments",34,60000,91000,40.8,25.7,76,"Physical + Problem Solving","Architecture",1,64,"Social, Law & Policy",0,0],["Organizational Leadership",33,56000,82000,25.3,52.6,62,"Mixed / Strategy & Interpretation","Business management",1,58,"Social, Law & Policy",0,0],["Civil Engineering",31,75000,115000,37.1,15.6,94,"Physical + Problem Solving","Civil engineering",0,94,"Engineering & Optics",0,0],["Business Economics",31,72000,115000,41.6,33.1,78,"AI-Augmented Problem Solving","Economics",0,78,"Business (Eller)",0,0],["Optical Sciences & Eng.",28,67000,105000,67.3,29.1,90,"Physical + Problem Solving","Physics",1,88,"Engineering & Optics",0,0],["Microbiology",27,46000,80000,59.5,46.9,80,"Physical + Problem Solving","Misc. biological sciences",1,68,"Agriculture & Life Sci.",0,0],["Ecology & Evolutionary Bio.",27,45000,83000,64.0,51.1,74,"Physical + Problem Solving","Biology",1,56,"Science & Computing",0,0],["Philosophy",27,52000,80000,56.9,47.1,60,"Mixed / Strategy & Interpretation","Philosophy",0,40,"Social, Law & Policy",0,0],["Public Mgmt. & Policy",27,55000,80000,47.0,45.5,68,"AI-Augmented Problem Solving","Public policy & law",0,58,"Social, Law & Policy",0,0],["Agribusiness Economics",26,56000,80000,22.5,57.1,72,"Physical + Problem Solving","Agriculture",0,68,"Agriculture & Life Sci.",0,0],["Environmental Studies",26,50000,80000,31.9,50.5,62,"Mixed / Strategy & Interpretation","Environmental studies",0,48,"Social, Law & Policy",0,0],["Industrial Engineering",26,83000,100000,40.6,31.7,85,"Physical + Problem Solving","Industrial engineering",0,89,"Engineering & Optics",0,0],["Game Design & Development",25,50000,80000,13.0,37.1,62,"AI-Augmented Problem Solving","Commercial art & graphic design",1,56,"Science & Computing",0,0],["Astronomy",24,67000,105000,67.3,29.1,78,"Physical + Problem Solving","Physics",1,66,"Science & Computing",0,0],["Linguistics",23,48000,77000,53.1,54.0,44,"High Content-Automation Exposure","Foreign language",1,40,"Social, Law & Policy",0,0],["Personal & Family Finance",23,70000,112000,31.5,27.8,74,"AI-Augmented Problem Solving","Finance",1,70,"Agriculture & Life Sci.",0,0],["Applied Science & Tech.",22,54000,96000,19.5,49.0,72,"Physical + Problem Solving","Misc. technologies",1,66,"Science & Computing",0,0],["East Asian Studies",21,52000,90000,51.2,49.6,47,"Mixed / Strategy & Interpretation","Ethnic studies",1,30,"Humanities & Fine Arts",0,0],["Global Studies",21,64000,90000,46.3,45.2,54,"Mixed / Strategy & Interpretation","International affairs",1,40,"Social, Law & Policy",0,0],["Operations & Supply Chain",21,72000,109000,26.7,28.7,80,"AI-Augmented Problem Solving","Business analytics",1,80,"Business (Eller)",0,0],["Early Childhood Ed. (K\u20133)",20,45000,52000,43.8,22.3,82,"Human / Clinical","Early childhood education",0,64,"Education",0,0],["Physics",20,67000,105000,67.3,29.1,83,"Physical + Problem Solving","Physics",0,76,"Science & Computing",0,0],["Geography",20,50000,88000,34.7,43.0,66,"AI-Augmented Problem Solving","Geography",0,52,"Social, Law & Policy",0,0],["Music",20,44000,75000,38.4,63.9,52,"Mixed / Strategy & Interpretation","Performing arts",1,24,"Humanities & Fine Arts",0,0],["Engineering Management",19,83000,100000,40.6,31.7,82,"Physical + Problem Solving","Industrial engineering",1,82,"Engineering & Optics",0,0],["Chemistry",19,50000,86000,67.5,42.8,80,"Physical + Problem Solving","Chemistry",0,68,"Science & Computing",0,0],["Biosystems Engineering",18,75000,105000,46.3,26.4,89,"Physical + Problem Solving","Misc. engineering",1,86,"Engineering & Optics",0,0],["Music Education",17,48000,60000,59.9,24.5,78,"Human / Clinical","Misc. education",1,60,"Humanities & Fine Arts",0,0],["Education (General)",17,45000,56000,51.7,28.1,80,"Human / Clinical","General education",0,62,"Education",0,0],["Mining & Mineral Engineering",17,75000,105000,46.3,26.4,92,"Physical + Problem Solving","Misc. engineering",1,88,"Engineering & Optics",0,0],["GIS Technology",16,50000,88000,34.7,43.0,76,"AI-Augmented Problem Solving","Geography",1,70,"Social, Law & Policy",0,0],["Music Performance",15,44000,75000,38.4,63.9,58,"Mixed / Strategy & Interpretation","Performing arts",1,18,"Humanities & Fine Arts",0,0],["Software Engineering",14,87000,120000,32.7,19.1,84,"AI-Augmented Problem Solving","Computer science",1,84,"Engineering & Optics",0,0],["Environmental Engineering",14,75000,105000,46.3,26.4,89,"Physical + Problem Solving","Misc. engineering",1,88,"Engineering & Optics",0,0],["Classics",14,48000,77000,53.1,54.0,30,"High Content-Automation Exposure","Foreign language",1,20,"Humanities & Fine Arts",0,0],["Art History",14,45000,91000,47.8,45.3,45,"Mixed / Strategy & Interpretation","Art history",0,24,"Humanities & Fine Arts",0,0],["Rehabilitation Studies",14,43000,60000,53.8,30.1,82,"Human / Clinical","Social services",1,66,"Education",0,0],["Human Services",13,43000,60000,53.8,30.1,82,"Human / Clinical","Social services",0,66,"Social, Law & Policy",0,0],["Theatre Design & Production",13,44000,75000,38.4,63.9,66,"Physical + Problem Solving","Performing arts",1,40,"Humanities & Fine Arts",0,0],["Emergency Medical Services",13,62000,80000,24.7,47.0,92,"Human / Clinical","Medical technicians",1,82,"Health, Nursing & Medicine",0,0],["Agricultural Tech. Mgmt. & Ed.",12,56000,80000,22.5,57.1,74,"Physical + Problem Solving","Agriculture",1,64,"Agriculture & Life Sci.",0,0],["Architectural Engineering",12,75000,115000,37.1,15.6,92,"Physical + Problem Solving","Civil engineering",1,90,"Engineering & Optics",0,0],["Musical Theatre",12,44000,75000,38.4,63.9,60,"Mixed / Strategy & Interpretation","Performing arts",1,20,"Humanities & Fine Arts",0,0],["Sustainable Plant Systems",11,46600,79000,36.6,53.5,74,"Physical + Problem Solving","Animal & plant sciences",1,62,"Agriculture & Life Sci.",0,0],["Early Childhood Education",11,45000,52000,43.8,22.3,82,"Human / Clinical","Early childhood education",0,64,"Education",0,0],["Materials Science & Eng.",11,60000,81000,54.0,22.5,88,"Physical + Problem Solving","Misc. physical sciences",1,84,"Engineering & Optics",0,0],["Plant Sciences",10,46600,79000,36.6,53.5,74,"Physical + Problem Solving","Animal & plant sciences",0,60,"Agriculture & Life Sci.",0,0],["French",10,48000,77000,53.1,54.0,33,"High Content-Automation Exposure","Foreign language",0,28,"Humanities & Fine Arts",0,0],["Italian",10,48000,77000,53.1,54.0,32,"High Content-Automation Exposure","Foreign language",0,25,"Humanities & Fine Arts",0,0],["Fashion / Apparel & Textiles",10,48000,65000,35.7,45.6,58,"Mixed / Strategy & Interpretation","Family & consumer sciences",1,44,"Agriculture & Life Sci.",0,0],["Religious Studies",10,41600,66000,46.4,47.5,48,"Mixed / Strategy & Interpretation","Theology & religion",1,26,"Humanities & Fine Arts",0,0],["Art & Visual Culture Ed.",9,48000,60000,59.9,24.5,76,"Human / Clinical","Misc. education",1,58,"Humanities & Fine Arts",0,0],["Hydrology & Atmospheric Sci.",9,50000,75000,45.6,31.4,82,"Physical + Problem Solving","Earth sciences",1,70,"Science & Computing",0,0],["Agricultural Sciences (Other)",8,56000,80000,22.5,57.1,72,"Physical + Problem Solving","Agriculture",0,62,"Agriculture & Life Sci.",0,0],["Gender & Women's Studies",8,52000,90000,51.2,49.6,47,"Mixed / Strategy & Interpretation","Ethnic studies",1,28,"Social, Law & Policy",0,0],["Special Education",8,46000,56000,61.1,16.0,86,"Human / Clinical","Special education",0,76,"Education",0,0],["Arabic",8,48000,77000,53.1,54.0,38,"High Content-Automation Exposure","Foreign language",0,34,"Social, Law & Policy",0,0],["Theatre Arts",8,44000,75000,38.4,63.9,60,"Mixed / Strategy & Interpretation","Performing arts",0,22,"Humanities & Fine Arts",0,0],["Middle Eastern & N. African St.",7,52000,90000,51.2,49.6,48,"Mixed / Strategy & Interpretation","Ethnic studies",1,32,"Social, Law & Policy",0,0],["Bioinformatics",7,52000,100000,71.9,42.0,84,"AI-Augmented Problem Solving","Biochemistry",1,80,"Science & Computing",0,0],["Applied Humanities / Multidisc.",7,52000,80000,40.4,45.2,52,"Mixed / Strategy & Interpretation","Interdisciplinary studies",1,42,"Humanities & Fine Arts",0,0],["Russian",6,48000,77000,53.1,54.0,33,"High Content-Automation Exposure","Foreign language",0,28,"Humanities & Fine Arts",0,0],["German Studies",6,48000,77000,53.1,54.0,33,"High Content-Automation Exposure","Foreign language",0,28,"Humanities & Fine Arts",0,0],["Applied Economics",6,72000,115000,41.6,33.1,78,"AI-Augmented Problem Solving","Economics",0,76,"Agriculture & Life Sci.",0,0],["Medicine (B.S. in Medicine)",6,50000,67000,52.9,45.1,84,"Human / Clinical","Health services",1,74,"Health, Nursing & Medicine",0,0],["Latin American Studies",5,52000,90000,51.2,49.6,47,"Mixed / Strategy & Interpretation","Ethnic studies",1,31,"Social, Law & Policy",0,0],["Media Arts & Studies",5,50000,80000,19.3,52.1,38,"High Content-Automation Exposure","Mass media",0,34,"Humanities & Fine Arts",0,0],["Professional & Technical Writing",5,48000,76000,46.2,48.5,44,"High Content-Automation Exposure","English language",1,42,"Social, Law & Policy",0,0],["Illustration & Design",5,50000,80000,13.0,37.1,50,"Mixed / Strategy & Interpretation","Commercial art & graphic design",0,44,"Humanities & Fine Arts",0,0],["Mexican American Studies",4,52000,90000,51.2,49.6,48,"Mixed / Strategy & Interpretation","Ethnic studies",0,30,"Social, Law & Policy",0,0],["Engineering Physics",4,67000,105000,67.3,29.1,88,"Physical + Problem Solving","Physics",1,86,"Engineering & Optics",0,0],["Health Sciences (General)",4,50000,67000,52.9,45.1,78,"Human / Clinical","Health services",0,68,"Health, Nursing & Medicine",0,0],["Food Safety & Science",3,50000,70000,50.6,48.3,78,"Physical + Problem Solving","Nutrition sciences",1,68,"Agriculture & Life Sci.",0,0],["Africana Studies",3,52000,90000,51.2,49.6,48,"Mixed / Strategy & Interpretation","Ethnic studies",0,30,"Humanities & Fine Arts",0,0],["American Indian Studies",3,52000,90000,51.2,49.6,52,"Mixed / Strategy & Interpretation","Ethnic studies",0,30,"Social, Law & Policy",0,0],["Engineering Technology",3,65000,104000,27.9,44.4,82,"Physical + Problem Solving","Engineering technologies",0,76,"Engineering & Optics",0,0],["Biotechnology",3,52000,100000,71.9,42.0,82,"Physical + Problem Solving","Biochemistry",1,76,"Agriculture & Life Sci.",0,0],["Judaic Studies",3,41600,66000,46.4,47.5,46,"Mixed / Strategy & Interpretation","Theology & religion",1,24,"Social, Law & Policy",0,0],["Comparative Literature",2,48000,76000,46.2,48.5,32,"High Content-Automation Exposure","English language",1,24,"Humanities & Fine Arts",0,0],["Food Studies",2,50000,70000,50.6,48.3,64,"Mixed / Strategy & Interpretation","Nutrition sciences",1,50,"Social, Law & Policy",0,0],["Medical Humanities",1,45000,75000,30.9,54.6,56,"Mixed / Strategy & Interpretation","Liberal arts",1,42,"Humanities & Fine Arts",0,0]]},"calpoly":{"name":"Cal Poly San Luis Obispo","short":"Cal Poly SLO","accent":"#154734","gradYear":"2023\u201324","gradSource":"IPEDS 2023\u201324 via Data USA","groupLabel":"Cal Poly College","nmax":780,"rmax":42,"keyTicks":[[25,"25"],[150,"150"],[750,"750"]],"defaultBench":false,"benchLabel":"Not offered at Cal Poly (2)","benchNote":"National NY Fed benchmark \u2014 not offered as a bachelor's major at Cal Poly SLO.","earlyMin":40000,"midMin":48000,"schools":[{"key":"Engineering","label":"Engineering (CENG)","color":"#c6472c"},{"key":"Arch. & Env. Design","label":"Arch. & Env. Design (CAED)","color":"#864ba3"},{"key":"Business (Orfalea)","label":"Business (Orfalea)","color":"#1f7a44"},{"key":"Science & Math","label":"Science & Math (Bailey)","color":"#0e8588"},{"key":"Ag., Food & Env. Sci.","label":"Ag., Food & Env. (CAFES)","color":"#6a8e23"},{"key":"Liberal Arts","label":"Liberal Arts (CLA)","color":"#2c6fbb"}],"footNote":"Orfalea College of Business reports all B.S. in Business Administration concentrations (Accounting, Finance, Information Systems, Marketing, Quant Analysis, Entrepreneurship, Real Estate \u2014 748 grads) together under IPEDS \"General business.\" Optional hollow diamonds (\u25c7) = Chemical Engineering, Nursing.","majorNotes":{"Business Administration":"Orfalea College of Business reports all B.S. in Business Administration concentrations (Accounting, Finance, Info Systems, Marketing, Quant Analysis, Entrepreneurship, Real Estate) together under IPEDS \"General business.\"","Liberal Studies":"Cal Poly's elementary-teaching preparation major (Bailey College of Science & Math), reported in IPEDS under Liberal Arts & Sciences."},"data":[["Business Administration",748,60000,90000,25.3,50.4,66,"AI-Augmented Problem Solving","General business",0,68,"Business (Orfalea)",0,0],["Mechanical Engineering",288,80000,120000,39.1,20.1,91,"Physical + Problem Solving","Mechanical engineering",0,92,"Engineering",0,0],["Computer Science",219,87000,120000,32.7,19.1,84,"AI-Augmented Problem Solving","Computer science",0,82,"Engineering",0,0],["Animal Science",189,46600,79000,36.6,53.5,76,"Physical + Problem Solving","Animal & plant sciences",0,62,"Ag., Food & Env. Sci.",0,0],["Architecture",172,60000,91000,40.8,25.7,82,"Physical + Problem Solving","Architecture",0,74,"Arch. & Env. Design",0,0],["Psychology",156,45000,72000,51.9,48.3,72,"Human / Clinical","Psychology",0,56,"Liberal Arts",0,0],["Biological Sciences",153,45000,83000,64.0,51.1,77,"Physical + Problem Solving","Biology",0,62,"Science & Math",0,0],["Env. Mgmt. & Protection",138,50000,80000,31.9,50.5,74,"Physical + Problem Solving","Environmental studies",1,60,"Ag., Food & Env. Sci.",0,0],["Civil Engineering",126,75000,115000,37.1,15.6,94,"Physical + Problem Solving","Civil engineering",0,94,"Engineering",0,0],["Construction Management",126,75000,120000,12.2,17.9,92,"Physical + Problem Solving","Construction services",0,93,"Arch. & Env. Design",0,0],["Agricultural Business",118,56000,80000,22.5,57.1,72,"Physical + Problem Solving","Agriculture",0,68,"Ag., Food & Env. Sci.",0,0],["Political Science",98,52000,100000,52.7,48.7,58,"Mixed / Strategy & Interpretation","Political science",0,50,"Liberal Arts",0,0],["Aerospace Engineering",95,85000,130000,45.5,14.7,90,"Physical + Problem Solving","Aerospace engineering",0,90,"Engineering",0,0],["Experience Industry Mgmt.",93,45000,75000,36.1,58.1,70,"Human / Clinical","Leisure & hospitality",0,56,"Ag., Food & Env. Sci.",0,0],["Communication Studies",86,52000,88000,24.7,53.0,46,"High Content-Automation Exposure","Communications",0,46,"Liberal Arts",0,0],["Journalism",86,49000,87000,26.3,43.3,40,"High Content-Automation Exposure","Journalism",0,36,"Liberal Arts",0,0],["Biomedical Engineering",84,75000,105000,46.3,26.4,91,"Physical + Problem Solving","Misc. engineering",1,90,"Engineering",0,0],["Liberal Studies",82,45000,75000,30.9,54.6,76,"Human / Clinical","Liberal arts",0,58,"Science & Math",0,0],["Graphic Communication",81,50000,80000,13.0,37.1,56,"Mixed / Strategy & Interpretation","Commercial art & graphic design",1,52,"Liberal Arts",0,0],["Computer Engineering",80,90000,131000,39.4,15.8,88,"Physical + Problem Solving","Computer engineering",0,90,"Engineering",0,0],["Electrical Engineering",76,82000,123000,47.7,21.1,92,"Physical + Problem Solving","Electrical engineering",0,94,"Engineering",0,0],["Kinesiology",76,46000,80000,59.5,46.9,88,"Human / Clinical","Misc. biological sciences",1,72,"Science & Math",0,0],["Industrial Engineering",69,83000,100000,40.6,31.7,85,"Physical + Problem Solving","Industrial engineering",0,89,"Engineering",0,0],["Mathematics",68,70000,100000,51.3,26.2,82,"AI-Augmented Problem Solving","Mathematics",0,80,"Science & Math",0,0],["Wine & Viticulture",65,56000,80000,22.5,57.1,76,"Physical + Problem Solving","Agriculture",1,66,"Ag., Food & Env. Sci.",0,0],["Nutrition",63,50000,70000,50.6,48.3,78,"Human / Clinical","Nutrition sciences",0,66,"Ag., Food & Env. Sci.",0,0],["Art & Design",62,45000,72000,22.5,58.9,54,"Mixed / Strategy & Interpretation","Fine arts",0,34,"Liberal Arts",0,0],["History",61,47500,80000,51.4,50.1,50,"Mixed / Strategy & Interpretation","History",0,36,"Liberal Arts",0,0],["Materials Engineering",59,75000,105000,46.3,26.4,89,"Physical + Problem Solving","Misc. engineering",1,86,"Engineering",0,0],["Sociology",58,49900,79000,39.1,52.0,56,"Mixed / Strategy & Interpretation","Sociology",0,48,"Liberal Arts",0,0],["Economics",57,72000,115000,41.6,33.1,78,"AI-Augmented Problem Solving","Economics",0,78,"Business (Orfalea)",0,0],["English",53,48000,76000,46.2,48.5,38,"High Content-Automation Exposure","English language",0,34,"Liberal Arts",0,0],["Public Health",52,50000,67000,52.9,45.1,76,"Human / Clinical","Health services",1,70,"Science & Math",0,0],["Child Development",50,45000,52000,43.8,22.3,82,"Human / Clinical","Early childhood education",0,64,"Liberal Arts",0,0],["Plant Sciences",49,46600,79000,36.6,53.5,74,"Physical + Problem Solving","Animal & plant sciences",0,62,"Ag., Food & Env. Sci.",0,0],["Statistics",49,70000,100000,51.3,26.2,83,"AI-Augmented Problem Solving","Mathematics",1,82,"Science & Math",0,0],["Industrial Tech. & Packaging",47,65000,104000,27.9,44.4,84,"Physical + Problem Solving","Engineering technologies",1,80,"Business (Orfalea)",0,0],["Architectural Engineering",44,75000,115000,37.1,15.6,92,"Physical + Problem Solving","Civil engineering",1,90,"Arch. & Env. Design",0,0],["Food Science",42,50000,70000,50.6,48.3,80,"Physical + Problem Solving","Nutrition sciences",1,70,"Ag., Food & Env. Sci.",0,0],["Landscape Architecture",42,60000,91000,40.8,25.7,81,"Physical + Problem Solving","Architecture",1,66,"Arch. & Env. Design",0,0],["Interdisciplinary Studies",41,52000,80000,40.4,45.2,54,"Mixed / Strategy & Interpretation","Interdisciplinary studies",0,46,"Liberal Arts",0,0],["Forest & Fire Sciences",40,50000,80000,31.9,50.5,82,"Physical + Problem Solving","Environmental studies",1,70,"Ag., Food & Env. Sci.",0,0],["Software Engineering",37,87000,120000,32.7,19.1,84,"AI-Augmented Problem Solving","Computer science",1,84,"Engineering",0,0],["Agricultural Science",36,56000,80000,22.5,57.1,74,"Physical + Problem Solving","Agriculture",0,64,"Ag., Food & Env. Sci.",0,0],["Agricultural Communication",35,52000,88000,24.7,53.0,52,"Mixed / Strategy & Interpretation","Communications",1,48,"Ag., Food & Env. Sci.",0,0],["Physics",34,67000,105000,67.3,29.1,83,"Physical + Problem Solving","Physics",0,76,"Science & Math",0,0],["Anthropology & Geography",34,45200,75000,39.3,38.0,60,"Mixed / Strategy & Interpretation","General social sciences",1,48,"Liberal Arts",0,0],["BioResource & Ag. Eng.",32,75000,105000,46.3,26.4,90,"Physical + Problem Solving","Misc. engineering",1,86,"Ag., Food & Env. Sci.",0,0],["Environmental Engineering",31,75000,105000,46.3,26.4,89,"Physical + Problem Solving","Misc. engineering",1,88,"Engineering",0,0],["Philosophy",31,52000,80000,56.9,47.1,60,"Mixed / Strategy & Interpretation","Philosophy",0,40,"Liberal Arts",0,0],["Env. Earth & Soil Sciences",31,50000,75000,45.6,31.4,80,"Physical + Problem Solving","Earth sciences",1,64,"Ag., Food & Env. Sci.",0,0],["Ag. Systems Management",30,56000,80000,22.5,57.1,78,"Physical + Problem Solving","Agriculture",1,68,"Ag., Food & Env. Sci.",0,0],["City & Regional Planning",30,55000,80000,47.0,45.5,70,"Physical + Problem Solving","Public policy & law",1,62,"Arch. & Env. Design",0,0],["Biochemistry",29,52000,100000,71.9,42.0,82,"Physical + Problem Solving","Biochemistry",0,68,"Science & Math",0,0],["Manufacturing Engineering",28,83000,100000,40.6,31.7,90,"Physical + Problem Solving","Industrial engineering",1,90,"Engineering",0,0],["Chemistry",27,50000,86000,67.5,42.8,80,"Physical + Problem Solving","Chemistry",0,68,"Science & Math",0,0],["Marine Sciences",24,46000,80000,59.5,46.9,76,"Physical + Problem Solving","Misc. biological sciences",1,54,"Science & Math",0,0],["Liberal Arts & Eng. Studies",20,52000,80000,40.4,45.2,72,"AI-Augmented Problem Solving","Interdisciplinary studies",1,64,"Liberal Arts",0,0],["Microbiology",20,46000,80000,59.5,46.9,80,"Physical + Problem Solving","Misc. biological sciences",1,68,"Science & Math",0,0],["Dairy Science",18,46600,79000,36.6,53.5,74,"Physical + Problem Solving","Animal & plant sciences",1,62,"Ag., Food & Env. Sci.",0,0],["Spanish",14,48000,77000,53.1,54.0,42,"High Content-Automation Exposure","Foreign language",0,42,"Liberal Arts",0,0],["General Engineering",12,75000,105000,37.1,31.1,88,"Physical + Problem Solving","General engineering",0,86,"Engineering",0,0],["Theatre Arts",10,44000,75000,38.4,63.9,60,"Mixed / Strategy & Interpretation","Performing arts",0,22,"Liberal Arts",0,0],["Music",9,44000,75000,38.4,63.9,52,"Mixed / Strategy & Interpretation","Performing arts",1,24,"Liberal Arts",0,0],["Comparative Ethnic Studies",8,52000,90000,51.2,49.6,48,"Mixed / Strategy & Interpretation","Ethnic studies",0,30,"Liberal Arts",0,0],["World Languages & Cultures",1,48000,77000,53.1,54.0,36,"High Content-Automation Exposure","Foreign language",0,30,"Liberal Arts",0,0],["Ecology & Biodiversity",1,45000,83000,64.0,51.1,74,"Physical + Problem Solving","Biology",1,56,"Science & Math",0,0],["Chemical Engineering",0,85000,135000,48.1,17.9,90,"Physical + Problem Solving","Chemical engineering",0,92,"Not offered at Cal Poly",0,1],["Nursing",0,70000,87000,30.3,12.8,95,"Human / Clinical","Nursing",0,96,"Not offered at Cal Poly",0,1]]}};
+
+// Pre-hydrate datum objects for each university
+for(const key in UNIS){
+  const u = UNIS[key];
+  u.schoolMap = Object.fromEntries(u.schools.map(s=>[s.key, s]));
+  u.items = u.data.map((r,idx)=>({
+    id:idx, name:r[0], n:r[1], earlyPay:r[2], midPay:r[3], gradPct:r[4], underPct:r[5],
+    jobFit: +(100 - r[5]).toFixed(1),
+    aiLev: r[6], aiProfile: r[7], cat:r[8], proxy:!!r[9], use:r[10], school:r[11], isNew:!!r[12], notAtSchool:!!r[13]
+  }));
+  u.hasBench = u.items.some(d=>d.notAtSchool);
+  u.hasNew = u.items.some(d=>d.isNew);
+}
+
+const QUAD_COLOR = { hu:"#1b7f3a", lu:"#2c6fbb", hx:"#d68214", lx:"#c8444d" };
+
+const X_CFG = {
+  jobfit: {
+    subLabel: "College-level job rate (NY Fed)",
+    shortTopRight: "Higher pay & strong job fit",
+    val: d => d.jobFit,
+    min: 30, max: 92, mid: 60.6,
+    ticks: [30, 45, 60, 75, 90],
+    fmtTick: v => v + "%",
+    leftLabel: "← Broader / mixed paths",
+    rightLabel: "Strong degree-job fit →",
+    leftColor: "#8c4a32", rightColor: "#1f5e3a",
+    midNote: "vertical midline = 60.6% all-majors avg (100% − underemployment)",
+    corners: {
+      hx: "HIGHER PAY & BROADER PATHS",
+      hu: "HIGHER PAY & STRONG JOB FIT",
+      lx: "LOWER PAY & BROADER PATHS",
+      lu: "LOWER PAY & STRONG JOB FIT"
+    },
+    quadLabels: [
+      {key:"hu", label:"Higher pay & strong job fit", color:"#1b7f3a"},
+      {key:"lu", label:"Lower pay & strong job fit", color:"#2c6fbb"},
+      {key:"hx", label:"Higher pay & broader paths", color:"#d68214"},
+      {key:"lx", label:"Lower pay & broader paths", color:"#c8444d"}
+    ],
+    foot: "Degree-job fit (default X-axis): 100% minus the NY Fed underemployment rate (Feb 2026 / 2024 ACS). Measures the % of employed recent grads working in jobs that typically require a bachelor's degree. Switch universities in the top-right dropdown—your axis & pay settings stay locked for direct comparison."
+  },
+  ai: {
+    subLabel: "AI leverage & resilience (problem-solving + hands-on anchor)",
+    shortTopRight: "Higher pay & AI-leveraged / hands-on",
+    val: d => d.aiLev,
+    min: 0, max: 100, mid: 50,
+    ticks: [0, 25, 50, 75, 100],
+    fmtTick: v => String(v),
+    leftLabel: "← Content-automation exposed",
+    rightLabel: "AI leverage & hands-on →",
+    leftColor: "#8c4a32", rightColor: "#1f5e3a",
+    midNote: "vertical midline = 50 (mixed AI impact)",
+    corners: {
+      hx: "HIGHER PAY & CONTENT-EXPOSED",
+      hu: "HIGHER PAY & AI-LEVERAGED / HANDS-ON",
+      lx: "LOWER PAY & CONTENT-EXPOSED",
+      lu: "LOWER PAY & AI-LEVERAGED / HANDS-ON"
+    },
+    quadLabels: [
+      {key:"hu", label:"Higher pay & AI-leveraged / hands-on", color:"#1b7f3a"},
+      {key:"lu", label:"Lower pay & AI-leveraged / hands-on", color:"#2c6fbb"},
+      {key:"hx", label:"Higher pay & content-exposed", color:"#d68214"},
+      {key:"lx", label:"Lower pay & content-exposed", color:"#c8444d"}
+    ],
+    foot: "AI leverage & resilience (0–100): synthesizes problem-solving augmentation (systems, quantitative, and analytical degrees where AI acts as a force multiplier) + physical/clinical/human-in-the-loop anchoring (grounded in Pew Research & Eloundou et al. O*NET task analysis). Hover any major to see its AI-era profile category."
+  },
+  editorial: {
+    subLabel: "Editorial AI-era usefulness",
+    shortTopRight: "High paying & useful",
+    val: d => d.use,
+    min: 0, max: 100, mid: 50,
+    ticks: [0, 25, 50, 75, 100],
+    fmtTick: v => String(v),
+    leftLabel: "← Less useful",
+    rightLabel: "Useful →",
+    leftColor: "#a8322f", rightColor: "#1f5e3a",
+    midNote: "vertical midline = 50",
+    corners: {
+      hx: "HIGH PAYING & LESS USEFUL",
+      hu: "HIGH PAYING & USEFUL",
+      lx: "LOW PAYING & LESS USEFUL",
+      lu: "LOW PAYING & USEFUL"
+    },
+    quadLabels: [
+      {key:"hu", label:"High paying & useful", color:"#1b7f3a"},
+      {key:"lu", label:"Low paying & useful", color:"#2c6fbb"},
+      {key:"hx", label:"High paying & less useful", color:"#d68214"},
+      {key:"lx", label:"Low paying & less useful", color:"#c8444d"}
+    ],
+    foot: "Editorial usefulness (0–100): adapted from @JoshuaBarzon's viral chart scale. It is an opinionated score—switch to Degree-job fit for 100% empirical NY Fed data, or AI leverage for problem-solving + hands-on resilience."
+  }
+};
+
+const state = {
+  uniKey: "uo",
+  xMode: "jobfit",
+  payMode: "early",
+  zoomMode: "full",
+  colorMode: "school",
+  layoutMode: "exact",
+  showBench: true,
+  filterKey: null,
+  query: "",
+  hovered: null,
+  pinned: null
+};
+
+const W=1440, H=1120, M={l:74,r:40,t:64,b:72}, BENCH_R=8.5;
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById('chart');
+const tip=document.getElementById('tip');
+const fmtK=n=>"$"+Math.round(n/1000)+"k";
+
+function U(){ return UNIS[state.uniKey]; }
+function el(t,a={},p){
+  const e=document.createElementNS(NS,t);
+  for(const k in a) e.setAttribute(k,a[k]);
+  if(p) p.appendChild(e);
+  return e;
+}
+
+function getPay(d){ return state.payMode==="early" ? d.earlyPay : d.midPay; }
+function getX(d){ return X_CFG[state.xMode].val(d); }
+function getPayMid(){ return state.payMode==="early" ? 58000 : 87000; }
+function getQuadKey(d){
+  const p=getPay(d), pmid=getPayMid();
+  const xv=getX(d), xmid=X_CFG[state.xMode].mid;
+  return xv>=xmid ? (p>=pmid?"hu":"lu") : (p>=pmid?"hx":"lx");
+}
+function getColor(d){
+  if(d.notAtSchool) return "#4e4c46";
+  if(state.colorMode==="school") return U().schoolMap[d.school].color;
+  return QUAD_COLOR[getQuadKey(d)];
+}
+function getGroupKey(d){
+  if(d.notAtSchool) return state.colorMode==="school" ? "__bench__" : getQuadKey(d);
+  return state.colorMode==="school" ? d.school : getQuadKey(d);
+}
+function sr(d){
+  if(d.notAtSchool) return BENCH_R;
+  if(d.isNew) return 4.5;
+  const u = U();
+  return Math.max(u.items.length > 100 ? 3.0 : 3.2, Math.sqrt(d.n/u.nmax)*u.rmax);
+}
+
+function getScales(){
+  const u = U();
+  const xcfg = X_CFG[state.xMode];
+  const isEarly = state.payMode === "early";
+  const pmid = getPayMid();
+  let pmin, pmax, pticks;
+  if(isEarly){
+    if(state.zoomMode === "full"){
+      pmin = u.earlyMin; pmax = 95000; pticks = [40000,50000,60000,70000,80000,90000];
+    } else {
+      pmin = u.earlyMin; pmax = 66000; pticks = [40000,45000,50000,55000,60000,65000];
+    }
+  } else {
+    if(state.zoomMode === "full"){
+      pmin = u.midMin; pmax = 140000; pticks = [50000,60000,70000,80000,90000,100000,110000,120000,130000,140000].filter(t=>t>=pmin);
+    } else {
+      pmin = Math.max(50000, u.midMin); pmax = 104000; pticks = [50000,60000,70000,80000,90000,100000].filter(t=>t>=pmin);
+    }
+  }
+  const sx = v => M.l + ((v - xcfg.min) / (xcfg.max - xcfg.min)) * (W - M.l - M.r);
+  const sy = p => H - M.b - ((p - pmin) / (pmax - pmin)) * (H - M.t - M.b);
+  return { sx, sy, xcfg, pmin, pmax, pmid, pticks };
+}
+
+function updateStatsBar(){
+  const u = U();
+  const real = u.items.filter(d=>!d.notAtSchool);
+  const totalGrads = real.reduce((s,d)=>s+d.n, 0);
+  const topRightGrads = real.filter(d=>getQuadKey(d)==="hu").reduce((s,d)=>s+d.n, 0);
+  const pctTopRight = totalGrads ? Math.round((topRightGrads / totalGrads) * 100) : 0;
+  const weightedPay = totalGrads ? Math.round(real.reduce((s,d)=>s + getPay(d)*d.n, 0) / totalGrads) : 0;
+  const weightedFit = totalGrads ? (real.reduce((s,d)=>s + d.jobFit*d.n, 0) / totalGrads).toFixed(1) : "0.0";
+  const payWord = state.payMode==="early" ? "early" : "mid-career";
+  const xWord = X_CFG[state.xMode].shortTopRight.replace(/^H/, 'h');
+
+  document.getElementById('statsBar').innerHTML = `
+    <span class="stat-pill"><b>${real.length}</b> majors · <b>${totalGrads.toLocaleString()}</b> grads (${u.gradYear})</span>
+    <span class="stat-pill"><b>${pctTopRight}%</b> of grads in <b>${xWord}</b></span>
+    <span class="stat-pill">Grad-weighted avg ${payWord} pay: <b>$${weightedPay.toLocaleString()}</b></span>
+    <span class="stat-pill">Grad-weighted job fit: <b>${weightedFit}%</b></span>
+  `;
+}
+
+function renderLegend(){
+  const u = U();
+  const leg = document.getElementById('legend');
+  leg.innerHTML = "";
+  const items = state.colorMode==="school" ? u.schools : X_CFG[state.xMode].quadLabels;
+  items.forEach(it=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='pill'+(state.filterKey===it.key?' active':(state.filterKey?' dimmed':''));
+    btn.innerHTML=`<i class="sw" style="background:${it.color}"></i>${it.label}`;
+    btn.title=`Click to filter by ${it.label}`;
+    btn.addEventListener('click',()=>{
+      state.filterKey = state.filterKey===it.key ? null : it.key;
+      renderLegend();
+      applyHighlights();
+    });
+    leg.appendChild(btn);
+  });
+
+  if(u.hasBench && u.benchLabel){
+    const bBtn=document.createElement('button');
+    bBtn.type='button';
+    bBtn.className='pill bench-toggle'+(state.showBench?' on':'');
+    bBtn.innerHTML=`<i class="sw-dia"></i>${u.benchLabel}`;
+    bBtn.title="Toggle major national degrees not offered at " + u.short;
+    bBtn.addEventListener('click',()=>{
+      state.showBench = !state.showBench;
+      if(!state.showBench && state.pinned && state.pinned.notAtSchool){ state.pinned=null; hideTip(); }
+      syncUrl();
+      renderLegend();
+      renderChart();
+      renderTable();
+    });
+    leg.appendChild(bBtn);
+  }
+
+  if(u.hasNew){
+    const dash=document.createElement('span');
+    dash.className='pill-static';
+    dash.innerHTML=`<i class="sw-dash"></i>New major`;
+    leg.appendChild(dash);
+  }
+
+  const hint=document.createElement('span');
+  hint.className='hint-inline';
+  hint.textContent = state.filterKey ? "Filtered — click active pill to reset" : "Click pills to filter · Hover or click any point";
+  leg.appendChild(hint);
+}
+
+function renderChart(){
+  const u = U();
+  document.documentElement.style.setProperty('--accent', u.accent);
+  document.getElementById('pageTitle').textContent = u.name + " majors";
+  document.getElementById('schoolColorBtn').textContent = u.groupLabel;
+  document.getElementById('thSchool').textContent = u.groupLabel;
+  document.getElementById('thGrads').textContent = "Grads " + u.gradYear;
+  document.title = u.name + " majors — Compare Universities";
+
+  svg.innerHTML = "";
+  const { sx, sy, xcfg, pmin, pmax, pmid, pticks } = getScales();
+  const payLabel = state.payMode==="early" ? "Early-career pay (ages 22–27)" : "Mid-career pay (ages 35–45)";
+  const realCount = u.items.filter(d=>!d.notAtSchool).length;
+  document.getElementById('subtitle').textContent =
+    `${realCount} bachelor's majors · ${payLabel} × ${xcfg.subLabel} · Bubble size = ${u.short} ${u.gradYear} grads (${u.gradSource})${(u.hasBench && state.showBench) ? " · ◇ = not offered here" : ""}`;
+  document.getElementById('uniFoot').textContent = u.footNote;
+  document.getElementById('xFoot').textContent = xcfg.foot;
+
+  updateStatsBar();
+
+  const gAxes=el('g',{},svg);
+  const gBub=el('g',{},svg);
+  const gLbl=el('g',{},svg);
+  const gDyn=el('g',{},svg);
+
+  pticks.forEach(p=>{
+    const y=sy(p);
+    el('line',{x1:M.l,x2:W-M.r,y1:y,y2:y,stroke:"var(--grid)","stroke-width":1},gAxes);
+    const t=el('text',{x:M.l-10,y:y+4,"text-anchor":"end","font-size":11,fill:"var(--ink3)"},gAxes);
+    t.textContent=fmtK(p);
+  });
+
+  const midY=sy(pmid), midX=sx(xcfg.mid);
+  xcfg.ticks.forEach(v=>{
+    const x=sx(v);
+    const t=el('text',{x,y:midY+18,"text-anchor":"middle","font-size":10,fill:"var(--ink3)"},gAxes);
+    t.textContent=xcfg.fmtTick(v);
+    el('line',{x1:x,x2:x,y1:midY-4,y2:midY+4,stroke:"var(--axis)"},gAxes);
+  });
+  el('line',{x1:M.l,x2:W-M.r,y1:midY,y2:midY,stroke:"var(--axis)","stroke-width":1.4},gAxes);
+  el('line',{x1:midX,x2:midX,y1:M.t,y2:H-M.b,stroke:"var(--axis)","stroke-width":1.4},gAxes);
+
+  const T=(x,y,s,a,parent=gAxes)=>{const t=el('text',Object.assign({x,y},a),parent);t.textContent=s;return t;};
+  T(midX+10,M.t-16,"↑ High paying",{"font-size":22,"font-weight":800,fill:"var(--ink)"});
+  T(midX+10,H-M.b+46,"↓ Low paying",{"font-size":22,"font-weight":800,fill:"var(--ink)"});
+  T(M.l,midY-12,xcfg.leftLabel,{"font-size":20.5,"font-weight":800,fill:xcfg.leftColor});
+  T(W-M.r,midY-12,xcfg.rightLabel,{"font-size":20.5,"font-weight":800,fill:xcfg.rightColor,"text-anchor":"end"});
+
+  const ck={"font-size":11,"font-weight":700,fill:"var(--ink3)","letter-spacing":1.05};
+  T(M.l,M.t-16,xcfg.corners.hx,ck);
+  T(W-M.r,M.t-16,xcfg.corners.hu,Object.assign({"text-anchor":"end"},ck));
+  T(M.l,H-M.b+46,xcfg.corners.lx,ck);
+  T(W-M.r,H-M.b+46,xcfg.corners.lu,Object.assign({"text-anchor":"end"},ck));
+  T(M.l+6,midY+33,`midline = ${fmtK(pmid)} all-majors median · ${xcfg.midNote}`,{"font-size":10,fill:"var(--ink3)"});
+
+  const visible = [];
+  const offHigh = [];
+  const offLow = [];
+  u.items.forEach(d=>{
+    d.g = null; d.lbl = null; d.line = null; d.visible = false;
+    if(d.notAtSchool && !state.showBench) return;
+    const p = getPay(d);
+    d.r = sr(d);
+    d.tx = sx(getX(d));
+    d.ty = sy(p);
+    d.x = d.tx;
+    d.y = d.ty;
+    if(p > pmax) offHigh.push(d);
+    else if(p < pmin) offLow.push(d);
+    else { d.visible = true; visible.push(d); }
+  });
+
+  const offBoxes = [];
+  if(offHigh.length){
+    const minP = Math.min(...offHigh.map(getPay)), maxP = Math.max(...offHigh.map(getPay));
+    const bx = W - M.r - 418, by = M.t + 6, bw = 414, bh = 28;
+    const gOff = el('g',{class:"offrange",tabindex:0},gAxes);
+    el('rect',{x:bx,y:by,width:bw,height:bh},gOff);
+    T(bx+bw/2, by+18, `↑ ${offHigh.length} higher-paying majors (${fmtK(minP)}–${fmtK(maxP)}) · Show full range`, {"text-anchor":"middle"}, gOff);
+    gOff.addEventListener('click',()=>setZoom('full'));
+    offBoxes.push({x:bx-4,y:by-4,w:bw+8,h:bh+8});
+  }
+  if(offLow.length){
+    const bx = M.l + 10, by = H - M.b - 34, bw = 270, bh = 28;
+    const gOff = el('g',{class:"offrange",tabindex:0},gAxes);
+    el('rect',{x:bx,y:by,width:bw,height:bh},gOff);
+    T(bx+bw/2, by+18, `↓ ${offLow.length} lower-paying majors · Show full range`, {"text-anchor":"middle"}, gOff);
+    gOff.addEventListener('click',()=>setZoom('full'));
+    offBoxes.push({x:bx-4,y:by-4,w:bw+8,h:bh+8});
+  }
+
+  // 1:1 true-scale size key INSIDE the SVG (upper-left empty space)
+  const keyX = M.l + 14, keyY = M.t + 14;
+  const gKey = el('g',{},gAxes);
+  T(keyX, keyY + 11, `BUBBLE SIZE (1:1 SCALE · ${u.short.toUpperCase()} ${u.gradYear} GRADS)`, {"font-size":10,"font-weight":700,fill:"var(--ink3)","letter-spacing":0.7}, gKey);
+  const keyBaseY = keyY + 38 + u.rmax*2;
+  let kx = keyX + 4;
+  u.keyTicks.forEach(([n,lbl])=>{
+    const r = Math.sqrt(n/u.nmax)*u.rmax;
+    el('circle',{cx:kx+r, cy:keyBaseY-r, r, fill:"none", stroke:"#878379", "stroke-width":1.2}, gKey);
+    T(kx+r, keyBaseY-2*r-6, lbl, {"text-anchor":"middle","font-size":10.5,"font-weight":600,fill:"var(--ink2)"}, gKey);
+    kx += 2*r + 22;
+  });
+  let keyBottom = keyBaseY + 12;
+  if(u.hasBench && state.showBench){
+    const dy = keyBaseY + 22;
+    el('polygon',{points:`${keyX+10},${dy-6.5} ${keyX+16.5},${dy} ${keyX+10},${dy+6.5} ${keyX+3.5},${dy}`,fill:"var(--bg)",stroke:"var(--s-bench)","stroke-width":1.6},gKey);
+    el('circle',{cx:keyX+10,cy:dy,r:1.3,fill:"var(--s-bench)"},gKey);
+    T(keyX+24, dy+4, `Not offered at ${u.short} (NY Fed benchmark, uniform size)`, {"font-size":10.5,"font-style":"italic",fill:"var(--ink2)"}, gKey);
+    keyBottom = dy + 14;
+  }
+  const keyBox = { x: keyX - 6, y: keyY - 4, w: (u.hasBench && state.showBench) ? 385 : Math.max(280, kx - keyX) + 8, h: (keyBottom - keyY) + 4 };
+
+  // UO callout when benchmarks are toggled off
+  let calloutBox = null;
+  if(state.uniKey==="uo" && state.zoomMode==="full" && !state.showBench){
+    const cx = state.xMode==="jobfit" ? (state.payMode==="early"?sx(62.5):sx(74.5)) : sx(52.5);
+    const cy = state.payMode==="early" ? sy(81500) : sy(114000);
+    const lines = ["UO has no engineering or nursing school — click the ◇ pill above", "to compare major national degrees not offered at UO."];
+    lines.forEach((ln,i)=>T(cx, cy+i*18, ln, {"font-size":12.5, fill:"var(--ink3)", "font-style":"italic"}));
+    calloutBox = { x: cx - 4, y: cy - 16, w: 480, h: 46 };
+  }
+
+  // Positioning pass
+  if(state.layoutMode === "exact"){
+    const groups = new Map();
+    visible.forEach(d=>{
+      const k = `${getX(d)}|${getPay(d)}`;
+      if(!groups.has(k)) groups.set(k,[]);
+      groups.get(k).push(d);
+    });
+    groups.forEach(arr=>{
+      if(arr.length < 2) return;
+      arr.sort((a,b)=>b.r-a.r);
+      const nested = [arr[0]];
+      const fan = [];
+      for(let i=1;i<arr.length;i++){
+        if(!arr[i].notAtSchool && !nested[nested.length-1].notAtSchool && nested[nested.length-1].r - arr[i].r >= 3.0) nested.push(arr[i]);
+        else fan.push(arr[i]);
+      }
+      if(!fan.length) return;
+      const lastNested = nested[nested.length-1];
+      if(lastNested.r <= 9){ fan.unshift(nested.pop()); }
+      const step = Math.max(7.5, Math.min(16, Math.max(...fan.map(d=>d.r))*2 + 1.8));
+      const start = -((fan.length-1)*step)/2;
+      const onRight = getX(arr[0]) >= xcfg.mid;
+      fan.forEach((d,i)=>{
+        let nx = d.tx + start + i*step;
+        if(onRight) nx = Math.max(midX + 2.5, nx);
+        else nx = Math.min(midX - 2.5, nx);
+        nx = Math.max(M.l + d.r, Math.min(W - M.r - d.r, nx));
+        d.x = nx;
+      });
+    });
+  } else {
+    visible.forEach((d,i)=>{
+      d.x = d.tx + Math.sin(i*12.9898)*1.5;
+      d.y = d.ty + Math.cos(i*78.233)*1.5;
+    });
+    const MAX_DRIFT = 52;
+    for(let it=0; it<260; it++){
+      for(const d of visible){
+        d.x += (d.tx - d.x) * 0.06;
+        d.y += (d.ty - d.y) * 0.06;
+      }
+      for(let i=0;i<visible.length;i++){
+        for(let j=i+1;j<visible.length;j++){
+          const a=visible[i], b=visible[j];
+          let dx=b.x-a.x, dy=b.y-a.y, dist=Math.hypot(dx,dy)||0.01;
+          const min = a.r + b.r + 2.2;
+          if(dist < min){
+            const k=(min-dist)/dist/2;
+            const wa=b.r/(a.r+b.r), wb=a.r/(a.r+b.r);
+            a.x -= dx*k*wa*1.8; a.y -= dy*k*wa*1.8;
+            b.x += dx*k*wb*1.8; b.y += dy*k*wb*1.8;
+          }
+        }
+      }
+      for(const d of visible){
+        const p = getPay(d), xv = getX(d);
+        const yPad = d.r < 15 ? d.r + 2 : 5;
+        if(p >= pmid) d.y = Math.min(d.y, midY - yPad);
+        else d.y = Math.max(d.y, midY + yPad);
+
+        const xPad = d.r < 15 ? d.r + 2 : 5;
+        if(xv > xcfg.mid) d.x = Math.max(d.x, midX + xPad);
+        else if(xv < xcfg.mid) d.x = Math.min(d.x, midX - xPad);
+        else d.x = Math.max(d.x, midX);
+
+        const ddx = d.x - d.tx, ddy = d.y - d.ty, dr = Math.hypot(ddx, ddy);
+        if(dr > MAX_DRIFT){ d.x = d.tx + (ddx/dr)*MAX_DRIFT; d.y = d.ty + (ddy/dr)*MAX_DRIFT; }
+        d.x = Math.max(M.l + d.r, Math.min(W - M.r - d.r, d.x));
+        d.y = Math.max(M.t + d.r, Math.min(H - M.b - d.r, d.y));
+      }
+    }
+  }
+
+  const sorted = [...visible].sort((a,b)=>{
+    if(a.notAtSchool !== b.notAtSchool) return a.notAtSchool ? 1 : -1;
+    return b.r - a.r;
+  });
+
+  sorted.forEach(d=>{
+    const col = getColor(d);
+    const cls = "bub" + (d.isNew ? " new" : "") + (d.notAtSchool ? " bench" : "");
+    const g = el('g',{class:cls, tabindex:0, "aria-label":d.name}, gBub);
+
+    if(d.notAtSchool){
+      const s = d.r;
+      el('polygon',{class:"vis", points:`${d.x},${d.y-s} ${d.x+s},${d.y} ${d.x},${d.y+s} ${d.x-s},${d.y}`}, g);
+      el('circle',{cx:d.x, cy:d.y, r:1.6, fill:"var(--s-bench)", "pointer-events":"none"}, g);
+      el('circle',{cx:d.x, cy:d.y, r:12, fill:"transparent", stroke:"none"}, g);
+    } else {
+      const vis = el('circle',{class:"vis", cx:d.x, cy:d.y, r:d.r}, g);
+      if(d.isNew){
+        vis.style.stroke = col;
+      } else {
+        vis.style.fill = col;
+        vis.style.fillOpacity = state.layoutMode==="exact" ? 0.78 : 0.85;
+      }
+      if(d.r < 10){
+        el('circle',{cx:d.x, cy:d.y, r:10.5, fill:"transparent", stroke:"none"}, g);
+      }
+    }
+    d.g = g;
+
+    g.addEventListener('mouseenter',e=>{ state.hovered = d; applyHighlights(); showTip(e,d); });
+    g.addEventListener('mousemove',e=>{ if(state.pinned!==d) positionTip(e); });
+    g.addEventListener('mouseleave',()=>{ state.hovered = null; applyHighlights(); if(!state.pinned) hideTip(); else showPinnedTip(); });
+    g.addEventListener('click',e=>{
+      e.stopPropagation();
+      state.pinned = (state.pinned === d) ? null : d;
+      applyHighlights();
+      if(state.pinned) showTip(e, d, true); else hideTip();
+      renderTableHighlight();
+    });
+    g.addEventListener('focus',()=>{
+      state.hovered = d; applyHighlights();
+      const b=g.getBoundingClientRect(); showTip({clientX:b.right,clientY:b.top},d);
+    });
+    g.addEventListener('blur',()=>{
+      state.hovered = null; applyHighlights();
+      if(!state.pinned) hideTip();
+    });
+  });
+
+  // Greedy label placement
+  const dense = visible.length > 100;
+  const placed = [];
+  const meas = el('text',{class:"lbl",x:-999,y:-999},svg);
+  const box=(x,y,w,h)=>({x,y,w,h});
+  const hit=(a,b)=>a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
+  const hitsBubble=(bx,self)=>{
+    for(const o of visible){
+      if(o===self) continue;
+      const cx=Math.max(bx.x,Math.min(o.x,bx.x+bx.w));
+      const cy=Math.max(bx.y,Math.min(o.y,bx.y+bx.h));
+      if(Math.hypot(o.x-cx,o.y-cy)<o.r+1.6) return true;
+    }
+    return false;
+  };
+  const chartBox = { x: M.l - 10, y: M.t, w: W - M.l - M.r + 14, h: H - M.t - M.b };
+  const obstacleBoxes = [
+    box(midX-3, M.t, 6, H-M.t-M.b),
+    box(M.l, midY-3, W-M.l-M.r, 6),
+    box(M.l-4, midY-36, 305, 28),
+    box(W-M.r-315, midY-36, 318, 28),
+    box(M.l, midY+8, 520, 32),
+    keyBox,
+    ...offBoxes
+  ];
+  if(calloutBox) obstacleBoxes.push(calloutBox);
+
+  const padBox = b => box(b.x - 3.8, b.y - 2, b.w + 7.6, b.h + 4);
+
+  const placeLabel = (d) => {
+    const small = !d.notAtSchool && d.r < (dense ? 9 : 8);
+    const lblClass = 'lbl' + (d.notAtSchool ? ' bench' : (small ? ' sm' : ''));
+    const name = d.name + (d.proxy ? " †" : "") + (d.isNew ? " (new)" : "");
+    meas.setAttribute('class', lblClass);
+    meas.textContent = name;
+    const bb = meas.getBBox();
+    const w = bb.width, h = (small || d.notAtSchool) ? 12 : 14.2, pad = 4.8;
+    const cands = [
+      [d.x+d.r+pad, d.y-h/2, 'start'],
+      [d.x-d.r-pad-w, d.y-h/2, 'end'],
+      [d.x-w/2, d.y-d.r-pad-h, 'middle'],
+      [d.x-w/2, d.y+d.r+pad, 'middle'],
+      [d.x+d.r*0.72+pad, d.y-d.r*0.72-h, 'start'],
+      [d.x-d.r*0.72-pad-w, d.y-d.r*0.72-h, 'end'],
+      [d.x+d.r*0.72+pad, d.y+d.r*0.72, 'start'],
+      [d.x-d.r*0.72-pad-w, d.y+d.r*0.72, 'end']
+    ];
+    if(!d.notAtSchool && d.r > 32 && w < d.r*1.85) cands.unshift([d.x-w/2, d.y-h/2, 'inside']);
+
+    for(const [x,y,mode] of cands){
+      const b = box(x,y,w,h), pb = padBox(b);
+      if(b.x<chartBox.x || b.x+b.w>chartBox.x+chartBox.w || b.y<chartBox.y || b.y+b.h>chartBox.y+chartBox.h) continue;
+      if(placed.some(p=>hit(p,pb)) || obstacleBoxes.some(p=>hit(p,b))) continue;
+      if(mode!=='inside' && hitsBubble(b,d)) continue;
+      placed.push(pb);
+      const t = el('text',{class:lblClass, x, y:y+h-(small?2.4:3.1)}, gLbl);
+      t.textContent = name;
+      d.lbl = t;
+      return;
+    }
+
+    const dists = (dense && d.n < 40) ? [14,24,36] : [16,28,42,58,76,94];
+    for(const dist of dists){
+      for(let k=0;k<16;k++){
+        const ang = k*Math.PI/8;
+        const ex = d.x + Math.cos(ang)*(d.r+dist), ey = d.y + Math.sin(ang)*(d.r+dist);
+        const right = Math.cos(ang) >= 0;
+        const x = right ? ex+3 : ex-w-3, y = ey-h/2;
+        const b = box(x,y,w,h), pb = padBox(b);
+        if(b.x<chartBox.x || b.x+b.w>chartBox.x+chartBox.w || b.y<chartBox.y || b.y+b.h>chartBox.y+chartBox.h) continue;
+        if(placed.some(p=>hit(p,pb)) || obstacleBoxes.some(p=>hit(p,b)) || hitsBubble(b,d)) continue;
+        placed.push(pb);
+        const ln = el('line',{
+          class:'ldr',
+          x1:d.x+Math.cos(ang)*(d.r+1.4), y1:d.y+Math.sin(ang)*(d.r+1.4),
+          x2:ex, y2:ey, stroke:'#9a968c', 'stroke-width':0.82,
+          'stroke-dasharray': d.notAtSchool ? '2 2' : ''
+        }, gLbl);
+        const t = el('text',{class:lblClass, x, y:y+h-(small?2.4:3.1)}, gLbl);
+        t.textContent = name;
+        d.line = ln;
+        d.lbl = t;
+        return;
+      }
+    }
+  };
+
+  const benchPrio = Math.max(85, u.nmax * 0.14);
+  const prio = d => d.notAtSchool ? benchPrio : (d.isNew ? 10 : d.n);
+  [...visible].sort((a,b)=>prio(b)-prio(a)).forEach(placeLabel);
+  meas.remove();
+
+  svg._gDyn = gDyn;
+  applyHighlights();
+}
+
+function matchesFilters(d){
+  if(state.filterKey && getGroupKey(d) !== state.filterKey) return false;
+  if(state.query){
+    const q = state.query;
+    const ok = d.name.toLowerCase().includes(q)
+      || d.school.toLowerCase().includes(q)
+      || d.cat.toLowerCase().includes(q)
+      || d.aiProfile.toLowerCase().includes(q);
+    if(!ok) return false;
+  }
+  return true;
+}
+
+function applyHighlights(){
+  const u = U();
+  const active = state.hovered || state.pinned;
+  const gDyn = svg._gDyn;
+  if(gDyn) gDyn.innerHTML = "";
+
+  const searchMatches = [];
+  u.items.forEach(d=>{
+    if(!d.visible || !d.g) return;
+    const keep = matchesFilters(d);
+    const isFocus = active && active === d;
+    const hoverDim = active && active !== d;
+
+    d.g.classList.toggle('dim', !keep);
+    d.g.classList.toggle('hover-dim', keep && hoverDim);
+    d.g.classList.toggle('hl', !!isFocus);
+
+    if(d.lbl){
+      d.lbl.classList.toggle('dim', !keep);
+      d.lbl.classList.toggle('hover-dim', keep && hoverDim);
+      d.lbl.classList.toggle('hl', !!isFocus);
+    }
+    if(d.line){
+      d.line.classList.toggle('dim', !keep);
+      d.line.classList.toggle('hover-dim', keep && hoverDim);
+      d.line.classList.toggle('hl', !!isFocus);
+    }
+    if(state.query && keep && !d.lbl) searchMatches.push(d);
+  });
+
+  const dynList = active && active.visible && !active.lbl ? [active] : searchMatches.slice(0, 8);
+  dynList.forEach(d=>{
+    const name = d.name + (d.proxy ? " †" : "") + (d.isNew ? " (new)" : "");
+    const t = el('text',{
+      class:'lbl hl',
+      x: d.x > W - 260 ? d.x - d.r - 6 : d.x + d.r + 6,
+      y: d.y + 4,
+      "text-anchor": d.x > W - 260 ? "end" : "start"
+    }, gDyn);
+    t.textContent = name;
+  });
+}
+
+function showTip(e, d, pinned=false){
+  const u = U();
+  const isEarly = state.payMode === "early";
+  let extraNote = "";
+  if(d.notAtSchool){
+    extraNote = `<div class="note">${u.benchNote}</div>`;
+  } else if(u.majorNotes && u.majorNotes[d.name]){
+    extraNote = `<div class="note">${u.majorNotes[d.name]}</div>`;
+  } else if(d.gradPct >= 50){
+    extraNote = `<div class="note">${d.gradPct}% of graduates earn a graduate degree; NY Fed wage figures above reflect bachelor's-only holders.</div>`;
+  }
+
+  const gradLine = d.notAtSchool
+    ? `<span class="k">${u.short} grads ${u.gradYear}:</span> Not offered at ${u.short}`
+    : (d.isNew
+      ? `<span class="k">New ${u.short} major — no ${u.gradYear} graduates yet</span>`
+      : `<span class="k">${u.short} grads ${u.gradYear}:</span> ${d.n.toLocaleString()}`);
+
+  tip.innerHTML = `<b>${d.notAtSchool ? "◇ " : ""}${d.name}</b> <span class="k">· ${d.school}</span><br>
+    ${gradLine}<br>
+    <span class="k">Early-career pay (22–27):</span> <span class="${isEarly?'hi':''}">$${d.earlyPay.toLocaleString()}</span>${d.proxy?' †':''}<br>
+    <span class="k">Mid-career pay (35–45):</span> <span class="${!isEarly?'hi':''}">$${d.midPay.toLocaleString()}</span>${d.proxy?' †':''}<br>
+    <span class="k">College-level job rate:</span> <span class="${state.xMode==='jobfit'?'hi':''}">${d.jobFit.toFixed(1)}%</span> <span class="k">(${d.underPct}% underemp)</span><br>
+    <span class="k">Grad degree share:</span> ${d.gradPct}% · <span class="k">NY Fed:</span> ${d.cat}<br>
+    <span class="k">AI leverage &amp; resilience:</span> <span class="${state.xMode==='ai'?'hi':''}">${d.aiLev}/100</span> · <span class="k">Editorial:</span> <span class="${state.xMode==='editorial'?'hi':''}">${d.use}/100</span><br>
+    <span class="tag">${d.aiProfile}</span>${extraNote}
+    ${pinned ? '<div class="pin">Pinned — click background or press Esc to close</div>' : ''}`;
+  tip.style.display = 'block';
+  positionTip(e);
+}
+
+function showPinnedTip(){
+  const d = state.pinned;
+  if(!d || !d.visible || !d.g){ hideTip(); return; }
+  const b = d.g.getBoundingClientRect();
+  showTip({ clientX: b.right, clientY: b.top }, d, true);
+}
+
+function positionTip(e){
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = e.clientX + 16, y = e.clientY + 14;
+  if(x + tw > innerWidth - 10) x = Math.max(10, e.clientX - tw - 16);
+  if(y + th > innerHeight - 10) y = Math.max(10, e.clientY - th - 14);
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
+}
+
+function hideTip(){ tip.style.display = 'none'; }
+
+function syncUrl(){
+  if(location.protocol === 'file:') return;
+  const p = new URLSearchParams();
+  if(state.uniKey !== 'uo') p.set('school', state.uniKey);
+  if(state.xMode !== 'jobfit') p.set('x', state.xMode);
+  if(state.payMode !== 'early') p.set('pay', state.payMode);
+  if(state.zoomMode !== 'full') p.set('zoom', state.zoomMode);
+  if(state.colorMode !== 'school') p.set('color', state.colorMode);
+  if(state.layoutMode !== 'exact') p.set('layout', state.layoutMode);
+  if(U().hasBench && state.showBench !== U().defaultBench) p.set('bench', state.showBench ? '1' : '0');
+  if(state.query) p.set('q', state.query);
+  const qs = p.toString();
+  history.replaceState(null, '', qs ? ('?' + qs) : location.pathname);
+}
+
+function switchUniversity(newKey, preserveBench=false){
+  if(!UNIS[newKey]) return;
+  state.uniKey = newKey;
+  state.filterKey = null;
+  state.hovered = null;
+  state.pinned = null;
+  if(!preserveBench) state.showBench = U().defaultBench;
+  hideTip();
+  document.getElementById('uniSel').value = newKey;
+  syncUrl();
+  renderLegend();
+  renderChart();
+  renderTable();
+}
+
+function bindSeg(id, onChange){
+  const wrap = document.getElementById(id);
+  wrap.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      wrap.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+      onChange(btn.dataset.val);
+      syncUrl();
+    });
+  });
+}
+
+function setZoom(val){
+  state.zoomMode = val;
+  document.querySelectorAll('#zoomSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===val));
+  state.pinned = null; hideTip();
+  syncUrl();
+  renderChart();
+}
+
+document.getElementById('uniSel').addEventListener('change', e=>switchUniversity(e.target.value));
+bindSeg('xSeg', val=>{ state.xMode = val; state.pinned = null; hideTip(); if(state.colorMode==='quadrant') renderLegend(); renderChart(); });
+bindSeg('paySeg', val=>{ state.payMode = val; state.pinned = null; hideTip(); renderChart(); });
+bindSeg('zoomSeg', val=>{ setZoom(val); });
+bindSeg('colorSeg', val=>{ state.colorMode = val; state.filterKey = null; renderLegend(); renderChart(); renderTable(); });
+bindSeg('layoutSeg', val=>{ state.layoutMode = val; state.pinned = null; hideTip(); renderChart(); });
+
+document.getElementById('q').addEventListener('input', e=>{
+  state.query = e.target.value.trim().toLowerCase();
+  syncUrl();
+  applyHighlights();
+});
+
+svg.addEventListener('click', ()=>{
+  if(state.pinned){ state.pinned = null; hideTip(); applyHighlights(); renderTableHighlight(); }
+});
+window.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && state.pinned){
+    state.pinned = null; hideTip(); applyHighlights(); renderTableHighlight();
+  }
+});
+
+// Sortable data table
+const tb = document.querySelector('#tbl tbody');
+let sortK = 'n', sortDir = -1;
+
+function renderTable(){
+  const u = U();
+  const realN = u.items.filter(d=>!d.notAtSchool).length;
+  const benchN = u.items.filter(d=>d.notAtSchool).length;
+  document.getElementById('tblSummary').textContent = (u.hasBench && state.showBench)
+    ? `Show the data table (${realN} ${u.short} majors + ${benchN} benchmarks — click a row to highlight on chart)`
+    : `Show the data table (${realN} ${u.short} majors — click a row to highlight on chart)`;
+
+  document.querySelectorAll('#tbl th').forEach(th=>{
+    th.classList.toggle('sorted', th.dataset.k === sortK);
+    th.classList.toggle('asc', th.dataset.k === sortK && sortDir === 1);
+  });
+  const pool = (u.hasBench && state.showBench) ? u.items : u.items.filter(d=>!d.notAtSchool);
+  const rows = [...pool].sort((a,b)=>{
+    const A=a[sortK], B=b[sortK];
+    return (typeof A==='string' ? A.localeCompare(B) : A-B) * sortDir;
+  });
+  tb.innerHTML = rows.map(d=>{
+    const mark = d.notAtSchool
+      ? `<i class="dia-sm"></i>`
+      : `<i class="dot-sm" style="background:${u.schoolMap[d.school].color}"></i>`;
+    const gTxt = d.notAtSchool ? '—' : (d.isNew ? 'new' : d.n.toLocaleString());
+    const cls = (d.notAtSchool ? 'bench-row ' : '') + (state.pinned===d ? 'pinned' : '');
+    return `<tr data-id="${d.id}" class="${cls.trim()}">
+      <td>${mark}${d.name}${d.proxy?' †':''}</td>
+      <td>${d.school}</td>
+      <td class="n">${gTxt}</td>
+      <td class="n">$${d.earlyPay.toLocaleString()}</td>
+      <td class="n">$${d.midPay.toLocaleString()}</td>
+      <td class="n">${d.jobFit.toFixed(1)}%</td>
+      <td class="n">${d.gradPct.toFixed(1)}%</td>
+      <td class="n">${d.aiLev}</td>
+      <td>${d.aiProfile}</td>
+      <td class="n">${d.use}</td>
+      <td>${d.cat}</td>
+    </tr>`;
+  }).join('');
+
+  tb.querySelectorAll('tr').forEach(tr=>{
+    tr.addEventListener('click',()=>{
+      const d = U().items[Number(tr.dataset.id)];
+      if(!d.visible && state.zoomMode==='focus') setZoom('full');
+      state.pinned = d;
+      applyHighlights();
+      renderTableHighlight();
+      svg.scrollIntoView({behavior:'smooth', block:'center'});
+      setTimeout(()=>showPinnedTip(), 280);
+    });
+  });
+}
+
+function renderTableHighlight(){
+  tb.querySelectorAll('tr').forEach(tr=>{
+    tr.classList.toggle('pinned', !!state.pinned && Number(tr.dataset.id)===state.pinned.id);
+  });
+}
+
+document.querySelectorAll('#tbl th').forEach(th=>th.addEventListener('click',()=>{
+  const k = th.dataset.k;
+  sortDir = (sortK===k) ? -sortDir : (k==='name'||k==='school'||k==='cat'||k==='aiProfile' ? 1 : -1);
+  sortK = k;
+  renderTable();
+}));
+
+(function applyParams(){
+  const p = new URLSearchParams(location.search);
+  const sc = p.get('school');
+  if(sc && UNIS[sc]) state.uniKey = sc;
+  state.showBench = U().defaultBench;
+  if(['jobfit','ai','editorial'].includes(p.get('x'))) state.xMode=p.get('x');
+  if(p.get('pay')==='mid') state.payMode='mid';
+  if(p.get('zoom')==='focus') state.zoomMode='focus';
+  if(p.get('color')==='quadrant') state.colorMode='quadrant';
+  if(p.get('layout')==='declutter') state.layoutMode='declutter';
+  if(p.get('bench')==='0') state.showBench=false;
+  if(p.get('bench')==='1') state.showBench=true;
+  if(p.get('q')){ state.query=p.get('q').trim().toLowerCase(); document.getElementById('q').value=p.get('q'); }
+  document.getElementById('uniSel').value = state.uniKey;
+  document.querySelectorAll('#xSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.xMode));
+  document.querySelectorAll('#paySeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.payMode));
+  document.querySelectorAll('#zoomSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.zoomMode));
+  document.querySelectorAll('#colorSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.colorMode));
+  document.querySelectorAll('#layoutSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.layoutMode));
+})();
+
+renderLegend();
+renderChart();
+renderTable();
+</script>
+</body>
+</html>
