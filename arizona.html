@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>University of Arizona majors: pay × job outcomes</title>
+<style>
+  :root{
+    --bg:#f6f3ea; --panel:#efeae0; --card:#fffdf7;
+    --ink:#1d1d1b; --ink2:#55534d; --ink3:#878379;
+    --grid:#e2ddd0; --axis:#55534d; --accent:#ab0520;
+    /* UA Academic Division palette (editorial, colorblind-distinguishable) */
+    --s-eng:#c6472c; --s-sci:#0e8588; --s-bus:#1f7a44; --s-hlth:#864ba3;
+    --s-soc:#2c6fbb; --s-ag:#5c8d2b; --s-hum:#d68214; --s-edu:#b84a62;
+    /* Quadrant palette */
+    --q-hu:#1b7f3a; --q-lu:#2c6fbb; --q-hx:#d68214; --q-lx:#c8444d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"DejaVu Sans","Verdana",system-ui,-apple-system,sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:26px 32px 42px}
+  .head-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  h1{font-size:42px;margin:0;letter-spacing:-.5px;font-weight:800;line-height:1.1}
+  .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+  .nav-link{font-size:12.5px;color:var(--ink2);text-decoration:none;padding:5px 10px;border:1px solid #d5cfc0;border-radius:7px;background:var(--card)}
+  .nav-link:hover{border-color:var(--ink2);color:var(--ink)}
+  .sub{color:var(--ink2);font-size:15px;margin:6px 0 0;line-height:1.45}
+  .rule{width:110px;height:3px;background:var(--accent);margin:14px 0 12px;border-radius:2px}
+
+  /* Toolbar */
+  .toolbar{display:flex;gap:8px 11px;align-items:center;flex-wrap:wrap;margin:10px 0 10px;font-size:12px;color:var(--ink2)}
+  .grp{display:inline-flex;align-items:center;gap:5px}
+  .grp-lbl{font-weight:700;color:var(--ink3);text-transform:uppercase;font-size:10px;letter-spacing:.5px}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid #d5cfc0;border-radius:7px;padding:2px;gap:2px}
+  .seg button{
+    border:none;background:transparent;color:var(--ink2);font:inherit;font-size:11.5px;font-weight:600;
+    padding:4px 7px;border-radius:5px;cursor:pointer;transition:background .12s,color .12s;white-space:nowrap
+  }
+  .seg button:hover{color:var(--ink)}
+  .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.09)}
+  .search-wrap{margin-left:auto;position:relative;display:inline-flex;align-items:center}
+  input[type=search]{
+    font:inherit;font-size:12px;padding:5px 9px;border:1px solid #cfc9ba;border-radius:7px;
+    background:var(--card);width:175px;color:var(--ink)
+  }
+  input[type=search]:focus{outline:2px solid #2c6fbb44;border-color:#2c6fbb}
+
+  /* Interactive legend pills */
+  .legend{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 8px;font-size:11.5px;color:var(--ink2)}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;
+    border:1px solid #dad4c6;background:var(--card);cursor:pointer;user-select:none;
+    font:inherit;color:var(--ink2);transition:all .12s
+  }
+  .pill:hover{border-color:#b7b0a0;color:var(--ink)}
+  .pill.active{border-color:var(--ink);background:var(--ink);color:#f6f3ea}
+  .pill.dimmed{opacity:.42}
+  .sw{width:9.5px;height:9.5px;border-radius:50%;display:inline-block;flex-shrink:0}
+  .hint-inline{margin-left:auto;font-size:11px;color:var(--ink3)}
+
+  /* Chart SVG */
+  svg#chart{width:100%;height:auto;display:block;overflow:visible}
+  .bub{cursor:pointer;transition:opacity .15s}
+  .bub circle.vis{stroke:var(--bg);stroke-width:1.5;transition:stroke-width .12s,fill-opacity .12s}
+  .bub.hl circle.vis{stroke:var(--ink)!important;stroke-width:2.4!important;fill-opacity:.96!important}
+  .lbl{
+    font-size:11.5px;font-weight:700;fill:var(--ink);pointer-events:none;
+    paint-order:stroke;stroke:var(--bg);stroke-width:3.4px;stroke-linejoin:round;
+    transition:opacity .15s
+  }
+  .lbl.sm{font-size:10px;font-weight:600}
+  .lbl.hl{font-weight:800;fill:#000}
+  .ldr{transition:opacity .15s,stroke .15s,stroke-width .15s;pointer-events:none}
+  .ldr.hl{stroke:var(--ink)!important;stroke-width:1.3!important}
+  .dim{opacity:.14!important}
+  .hover-dim{opacity:.21!important}
+  .offrange{cursor:pointer}
+  .offrange rect{fill:var(--card);stroke:#cfc9ba;stroke-width:1;rx:6}
+  .offrange:hover rect{stroke:var(--ink2)}
+  .offrange text{font-size:11.5px;font-weight:600;fill:var(--ink2)}
+
+  /* Tooltip */
+  .tip{
+    position:fixed;pointer-events:none;background:#1d1d1b;color:#f6f3ea;padding:11px 13px;
+    border-radius:9px;font-size:12px;line-height:1.48;max-width:355px;
+    box-shadow:0 8px 24px rgba(0,0,0,.24);display:none;z-index:20
+  }
+  .tip b{font-size:13.5px;color:#fff}
+  .tip .k{color:#b8b3a6}
+  .tip .hi{color:#ffe08a;font-weight:700}
+  .tip .tag{
+    display:inline-block;margin-top:4px;padding:2px 7px;border-radius:999px;
+    background:#31302c;color:#e8e3d5;font-size:10.5px;font-weight:600;border:1px solid #494741
+  }
+  .tip .note{margin-top:6px;padding-top:6px;border-top:1px solid #383733;color:#d8d3c7;font-size:11px;line-height:1.4}
+  .tip .pin{font-size:10.5px;color:#9c978b;margin-top:5px}
+
+  /* Footer & Table */
+  .foot{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--grid);margin-top:10px;padding-top:11px;font-size:11.5px;color:var(--ink3);line-height:1.6}
+  details{margin-top:20px;font-size:13px}
+  summary{cursor:pointer;font-weight:700;color:var(--ink2);user-select:none}
+  .tbl-wrap{overflow-x:auto;margin-top:10px}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}
+  th{cursor:pointer;color:var(--ink2);font-weight:700;position:sticky;top:0;background:var(--bg);user-select:none}
+  th:hover{color:var(--ink)}
+  th.sorted::after{content:" ▾";font-size:10px}
+  th.sorted.asc::after{content:" ▴"}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tbody tr{cursor:pointer;transition:background .1s}
+  tbody tr:hover{background:#ece6d8}
+  tbody tr.pinned{background:#e4ddc9;font-weight:600}
+  .dot-sm{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  @media (max-width:960px){
+    .wrap{padding:18px 16px 32px}
+    h1{font-size:30px}
+    .search-wrap{margin-left:0;width:100%}
+    input[type=search]{width:100%}
+    .hint-inline{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head-row">
+    <h1>University of Arizona majors</h1>
+    <div class="nav-links">
+      <a class="nav-link" href="index.html">← University of Oregon</a>
+      <a class="nav-link" href="sdsu.html">San Diego State</a>
+    </div>
+  </div>
+  <p class="sub" id="subtitle"></p>
+  <div class="rule"></div>
+
+  <div class="toolbar">
+    <div class="grp">
+      <span class="grp-lbl">X-Axis</span>
+      <div class="seg" id="xSeg" role="group" aria-label="Horizontal axis metric">
+        <button type="button" data-val="jobfit" class="on">Degree-job fit</button>
+        <button type="button" data-val="ai">AI leverage</button>
+        <button type="button" data-val="editorial">Editorial</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-lbl">Pay</span>
+      <div class="seg" id="paySeg" role="group" aria-label="Career stage pay">
+        <button type="button" data-val="early" class="on">Early (22–27)</button>
+        <button type="button" data-val="mid">Mid (35–45)</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-lbl">Range</span>
+      <div class="seg" id="zoomSeg" role="group" aria-label="Pay axis zoom">
+        <button type="button" data-val="full" class="on">Full</button>
+        <button type="button" data-val="focus">Zoom cluster</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-lbl">Color</span>
+      <div class="seg" id="colorSeg" role="group" aria-label="Bubble color encoding">
+        <button type="button" data-val="school" class="on">UA Division</button>
+        <button type="button" data-val="quadrant">Quadrant</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-lbl">Layout</span>
+      <div class="seg" id="layoutSeg" role="group" aria-label="Bubble layout mode">
+        <button type="button" data-val="exact" class="on">Exact</button>
+        <button type="button" data-val="declutter">De-clutter</button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input type="search" id="q" placeholder="Find a major or college…" aria-label="Find a major or college">
+    </div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <svg id="chart" viewBox="0 0 1440 1120" role="img" aria-label="Bubble chart of University of Arizona majors by pay and job outcomes"></svg>
+
+  <div class="foot">
+    <div>
+      Pay &amp; Degree-job fit: median annual earnings for U.S. bachelor's-only holders ages 22–27 (early career) and 35–45 (mid-career), and college-level job rate (100% − underemployment rate, share working in jobs requiring a bachelor's degree) · NY Fed "Labor Market for Recent College Graduates," Feb 2026 update (2024 ACS / O*NET). National figures, not UA-specific.<br>
+      † No exact NY Fed field: pay and job-fit use the closest broader field (e.g., Physiology &amp; Medical Sciences → misc. biological sciences; Cyber Operations → computer science). Horizontal midlines: $58,000 early-career / $87,000 mid-career all-majors medians.<br>
+      Note on UA's breadth &amp; pre-grad majors: Unlike UO and SDSU, Eller College of Management reports Finance, Management Information Systems, Accounting, Marketing, and Business Management as distinct IPEDS majors, and UA offers 15+ engineering fields, Optical Sciences, Nursing, Architecture, Pharmacy, and a B.A. in Law. NY Fed wages exclude graduate-degree holders—hover any bubble for grad-degree share or switch to Mid-career pay.<br>
+      Bubble size: bachelor's degree completions at University of Arizona (IPEDS 2023–24, 8,006 total across 144 active majors, drawn at true 1:1 scale in the upper-left key). Smaller majors whose static labels don't fit reveal their name on hover or search.
+    </div>
+    <div id="xFoot"></div>
+  </div>
+
+  <details>
+    <summary>Show the data table (144 UA majors — click a row to highlight on chart)</summary>
+    <div class="tbl-wrap">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th data-k="name">Major</th>
+            <th data-k="school">Division</th>
+            <th data-k="n" class="n">Grads 2023-24</th>
+            <th data-k="earlyPay" class="n">Early pay</th>
+            <th data-k="midPay" class="n">Mid pay</th>
+            <th data-k="jobFit" class="n">Job fit %</th>
+            <th data-k="gradPct" class="n">Grad deg %</th>
+            <th data-k="aiLev" class="n">AI lev.</th>
+            <th data-k="aiProfile">AI-era profile</th>
+            <th data-k="use" class="n">Editorial</th>
+            <th data-k="cat">NY Fed field</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+// Synced with data/arizona_majors.csv (IPEDS 2023-24, unitid 104179)
+// [name, grads_2023_24, early_career_pay, mid_career_pay, grad_degree_pct, underemployment_pct, ai_leverage, ai_profile, nyfed_field, pay_is_proxy, usefulness_score, division]
+const RAW = [
+ ["Psychology", 510, 45000, 72000, 51.9, 48.3, 72, "Human / Clinical", "Psychology", 0, 56, "Science & Computing"],
+ ["Physiology & Medical Sciences", 288, 46000, 80000, 59.5, 46.9, 88, "Human / Clinical", "Misc. biological sciences", 1, 72, "Health, Nursing & Medicine"],
+ ["Human Resources / Org. Mgmt", 244, 56000, 82000, 25.3, 52.6, 64, "Mixed / Strategy & Interpretation", "Business management", 1, 60, "Business (Eller)"],
+ ["Nursing", 233, 70000, 87000, 30.3, 12.8, 95, "Human / Clinical", "Nursing", 0, 96, "Health, Nursing & Medicine"],
+ ["Computer Science", 229, 87000, 120000, 32.7, 19.1, 84, "AI-Augmented Problem Solving", "Computer science", 0, 82, "Science & Computing"],
+ ["Communication", 223, 52000, 88000, 24.7, 53.0, 46, "High Content-Automation Exposure", "Communications", 0, 46, "Social, Law & Policy"],
+ ["Marketing", 217, 60000, 100000, 19.7, 49.3, 56, "Mixed / Strategy & Interpretation", "Marketing", 0, 58, "Business (Eller)"],
+ ["Interdisciplinary Studies", 210, 52000, 80000, 40.4, 45.2, 54, "Mixed / Strategy & Interpretation", "Interdisciplinary studies", 0, 46, "Social, Law & Policy"],
+ ["Law (B.A.)", 200, 55000, 80000, 47.0, 45.5, 68, "AI-Augmented Problem Solving", "Public policy & law", 1, 64, "Social, Law & Policy"],
+ ["Finance", 190, 70000, 112000, 31.5, 27.8, 78, "AI-Augmented Problem Solving", "Finance", 0, 76, "Business (Eller)"],
+ ["Biology", 185, 45000, 83000, 64.0, 51.1, 77, "Physical + Problem Solving", "Biology", 0, 62, "Science & Computing"],
+ ["Political Science", 170, 52000, 100000, 52.7, 48.7, 58, "Mixed / Strategy & Interpretation", "Political science", 0, 50, "Social, Law & Policy"],
+ ["Public Health", 169, 50000, 67000, 52.9, 45.1, 76, "Human / Clinical", "Health services", 1, 70, "Health, Nursing & Medicine"],
+ ["Management Info. Systems", 163, 67000, 100000, 27.9, 25.6, 82, "AI-Augmented Problem Solving", "Information systems & mgmt", 0, 82, "Business (Eller)"],
+ ["Accounting", 146, 68000, 97000, 33.7, 21.2, 74, "AI-Augmented Problem Solving", "Accounting", 0, 72, "Business (Eller)"],
+ ["Criminal Justice", 138, 50000, 80000, 24.6, 65.8, 64, "Human / Clinical", "Criminal justice", 0, 58, "Social, Law & Policy"],
+ ["Nutritional Sciences", 136, 50000, 70000, 50.6, 48.3, 78, "Human / Clinical", "Nutrition sciences", 0, 66, "Agriculture & Life Sci."],
+ ["Cyber Operations", 135, 87000, 120000, 32.7, 19.1, 86, "AI-Augmented Problem Solving", "Computer science", 1, 86, "Science & Computing"],
+ ["Elementary Education", 120, 45000, 55000, 50.6, 16.2, 82, "Human / Clinical", "Elementary education", 0, 70, "Education"],
+ ["Psychological Science", 116, 45000, 72000, 51.9, 48.3, 74, "AI-Augmented Problem Solving", "Psychology", 0, 60, "Science & Computing"],
+ ["Economics", 107, 72000, 115000, 41.6, 33.1, 78, "AI-Augmented Problem Solving", "Economics", 0, 78, "Business (Eller)"],
+ ["Care, Health & Society", 107, 50000, 67000, 52.9, 45.1, 76, "Human / Clinical", "Health services", 1, 64, "Social, Law & Policy"],
+ ["Spanish", 102, 48000, 77000, 53.1, 54.0, 42, "High Content-Automation Exposure", "Foreign language", 0, 42, "Humanities & Fine Arts"],
+ ["Human Dev. & Family Science", 97, 48000, 65000, 35.7, 45.6, 80, "Human / Clinical", "Family & consumer sciences", 0, 64, "Agriculture & Life Sci."],
+ ["Business Management", 96, 56000, 82000, 25.3, 52.6, 64, "AI-Augmented Problem Solving", "Business management", 0, 64, "Business (Eller)"],
+ ["Electrical & Computer Eng.", 93, 82000, 123000, 47.7, 21.1, 92, "Physical + Problem Solving", "Electrical engineering", 0, 94, "Engineering & Optics"],
+ ["Neuroscience & Cognitive Sci.", 90, 46000, 80000, 59.5, 46.9, 79, "Physical + Problem Solving", "Misc. biological sciences", 1, 64, "Science & Computing"],
+ ["Information Science & Tech.", 88, 67000, 100000, 27.9, 25.6, 80, "AI-Augmented Problem Solving", "Information systems & mgmt", 1, 78, "Science & Computing"],
+ ["Studio Art", 88, 45000, 72000, 22.5, 58.9, 52, "Mixed / Strategy & Interpretation", "Fine arts", 0, 28, "Humanities & Fine Arts"],
+ ["Mechanical Engineering", 84, 80000, 120000, 39.1, 20.1, 91, "Physical + Problem Solving", "Mechanical engineering", 0, 92, "Engineering & Optics"],
+ ["Veterinary Science", 82, 46600, 79000, 36.6, 53.5, 86, "Human / Clinical", "Animal & plant sciences", 1, 74, "Agriculture & Life Sci."],
+ ["Molecular & Cellular Biology", 82, 45000, 83000, 64.0, 51.1, 80, "Physical + Problem Solving", "Biology", 1, 68, "Science & Computing"],
+ ["Film & Television", 82, 50000, 80000, 19.3, 52.1, 46, "Mixed / Strategy & Interpretation", "Mass media", 1, 34, "Humanities & Fine Arts"],
+ ["Mathematics", 73, 70000, 100000, 51.3, 26.2, 82, "AI-Augmented Problem Solving", "Mathematics", 0, 80, "Science & Computing"],
+ ["Pharmaceutical Sciences", 73, 40000, 85000, 67.4, 30.5, 86, "Physical + Problem Solving", "Pharmacy", 0, 76, "Health, Nursing & Medicine"],
+ ["Biochemistry", 69, 52000, 100000, 71.9, 42.0, 82, "Physical + Problem Solving", "Biochemistry", 0, 68, "Science & Computing"],
+ ["Urban & Regional Development", 68, 55000, 80000, 47.0, 45.5, 68, "Physical + Problem Solving", "Public policy & law", 1, 60, "Social, Law & Policy"],
+ ["Literacy, Learning & Leadership", 68, 45000, 56000, 51.7, 28.1, 76, "Human / Clinical", "General education", 1, 60, "Education"],
+ ["Retailing & Consumer Science", 68, 60000, 100000, 19.7, 49.3, 56, "Mixed / Strategy & Interpretation", "Marketing", 1, 54, "Agriculture & Life Sci."],
+ ["Intelligence & Info. Operations", 65, 67000, 100000, 27.9, 25.6, 78, "AI-Augmented Problem Solving", "Information systems & mgmt", 1, 74, "Science & Computing"],
+ ["History", 65, 47500, 80000, 51.4, 50.1, 50, "Mixed / Strategy & Interpretation", "History", 0, 36, "Social, Law & Policy"],
+ ["Journalism", 63, 49000, 87000, 26.3, 43.3, 40, "High Content-Automation Exposure", "Journalism", 0, 36, "Social, Law & Policy"],
+ ["Natural Resources", 62, 50000, 80000, 31.9, 50.5, 76, "Physical + Problem Solving", "Environmental studies", 1, 60, "Agriculture & Life Sci."],
+ ["General Studies / Humanities", 61, 45000, 75000, 30.9, 54.6, 46, "Mixed / Strategy & Interpretation", "Liberal arts", 1, 28, "Humanities & Fine Arts"],
+ ["Information Science & eSociety", 58, 50000, 80000, 19.3, 52.1, 58, "Mixed / Strategy & Interpretation", "Mass media", 1, 52, "Science & Computing"],
+ ["Architecture", 57, 60000, 91000, 40.8, 25.7, 82, "Physical + Problem Solving", "Architecture", 0, 74, "Social, Law & Policy"],
+ ["Chemical Engineering", 57, 85000, 135000, 48.1, 17.9, 90, "Physical + Problem Solving", "Chemical engineering", 0, 92, "Engineering & Optics"],
+ ["Aerospace Engineering", 56, 85000, 130000, 45.5, 14.7, 90, "Physical + Problem Solving", "Aerospace engineering", 0, 90, "Engineering & Optics"],
+ ["Data Science / Informatics", 55, 70000, 100000, 51.3, 26.2, 82, "AI-Augmented Problem Solving", "Mathematics", 1, 80, "Science & Computing"],
+ ["Animal Sciences", 51, 46600, 79000, 36.6, 53.5, 76, "Physical + Problem Solving", "Animal & plant sciences", 0, 62, "Agriculture & Life Sci."],
+ ["Environmental Science", 50, 50000, 80000, 31.9, 50.5, 78, "Physical + Problem Solving", "Environmental studies", 1, 58, "Agriculture & Life Sci."],
+ ["Geosciences", 50, 50000, 75000, 45.6, 31.4, 80, "Physical + Problem Solving", "Earth sciences", 0, 60, "Science & Computing"],
+ ["Sociology", 50, 49900, 79000, 39.1, 52.0, 56, "Mixed / Strategy & Interpretation", "Sociology", 0, 48, "Social, Law & Policy"],
+ ["Creative Writing", 49, 48000, 76000, 46.2, 48.5, 34, "High Content-Automation Exposure", "English language", 1, 28, "Humanities & Fine Arts"],
+ ["Biomedical Engineering", 48, 75000, 105000, 46.3, 26.4, 91, "Physical + Problem Solving", "Misc. engineering", 1, 90, "Engineering & Optics"],
+ ["Anthropology", 48, 45000, 65000, 48.2, 55.3, 56, "Mixed / Strategy & Interpretation", "Anthropology", 0, 36, "Social, Law & Policy"],
+ ["English", 47, 48000, 76000, 46.2, 48.5, 38, "High Content-Automation Exposure", "English language", 0, 34, "Humanities & Fine Arts"],
+ ["Philosophy, Politics & Econ.", 43, 72000, 115000, 41.6, 33.1, 70, "AI-Augmented Problem Solving", "Economics", 1, 68, "Social, Law & Policy"],
+ ["Entrepreneurship", 43, 60000, 90000, 25.3, 50.4, 68, "AI-Augmented Problem Solving", "General business", 1, 64, "Business (Eller)"],
+ ["Statistics & Data Science", 41, 70000, 100000, 51.3, 26.2, 83, "AI-Augmented Problem Solving", "Mathematics", 1, 82, "Science & Computing"],
+ ["Speech, Lang. & Hearing Sci.", 41, 50000, 70000, 53.4, 39.1, 90, "Human / Clinical", "Treatment therapy", 1, 80, "Science & Computing"],
+ ["Systems Engineering", 40, 83000, 100000, 40.6, 31.7, 88, "Physical + Problem Solving", "Industrial engineering", 1, 88, "Engineering & Optics"],
+ ["Dance", 40, 44000, 75000, 38.4, 63.9, 62, "Mixed / Strategy & Interpretation", "Performing arts", 0, 19, "Humanities & Fine Arts"],
+ ["Sustainable Built Environments", 34, 60000, 91000, 40.8, 25.7, 76, "Physical + Problem Solving", "Architecture", 1, 64, "Social, Law & Policy"],
+ ["Organizational Leadership", 33, 56000, 82000, 25.3, 52.6, 62, "Mixed / Strategy & Interpretation", "Business management", 1, 58, "Social, Law & Policy"],
+ ["Civil Engineering", 31, 75000, 115000, 37.1, 15.6, 94, "Physical + Problem Solving", "Civil engineering", 0, 94, "Engineering & Optics"],
+ ["Business Economics", 31, 72000, 115000, 41.6, 33.1, 78, "AI-Augmented Problem Solving", "Economics", 0, 78, "Business (Eller)"],
+ ["Optical Sciences & Eng.", 28, 67000, 105000, 67.3, 29.1, 90, "Physical + Problem Solving", "Physics", 1, 88, "Engineering & Optics"],
+ ["Microbiology", 27, 46000, 80000, 59.5, 46.9, 80, "Physical + Problem Solving", "Misc. biological sciences", 1, 68, "Agriculture & Life Sci."],
+ ["Ecology & Evolutionary Bio.", 27, 45000, 83000, 64.0, 51.1, 74, "Physical + Problem Solving", "Biology", 1, 56, "Science & Computing"],
+ ["Philosophy", 27, 52000, 80000, 56.9, 47.1, 60, "Mixed / Strategy & Interpretation", "Philosophy", 0, 40, "Social, Law & Policy"],
+ ["Public Mgmt. & Policy", 27, 55000, 80000, 47.0, 45.5, 68, "AI-Augmented Problem Solving", "Public policy & law", 0, 58, "Social, Law & Policy"],
+ ["Agribusiness Economics", 26, 56000, 80000, 22.5, 57.1, 72, "Physical + Problem Solving", "Agriculture", 0, 68, "Agriculture & Life Sci."],
+ ["Environmental Studies", 26, 50000, 80000, 31.9, 50.5, 62, "Mixed / Strategy & Interpretation", "Environmental studies", 0, 48, "Social, Law & Policy"],
+ ["Industrial Engineering", 26, 83000, 100000, 40.6, 31.7, 85, "Physical + Problem Solving", "Industrial engineering", 0, 89, "Engineering & Optics"],
+ ["Game Design & Development", 25, 50000, 80000, 13.0, 37.1, 62, "AI-Augmented Problem Solving", "Commercial art & graphic design", 1, 56, "Science & Computing"],
+ ["Astronomy", 24, 67000, 105000, 67.3, 29.1, 78, "Physical + Problem Solving", "Physics", 1, 66, "Science & Computing"],
+ ["Linguistics", 23, 48000, 77000, 53.1, 54.0, 44, "High Content-Automation Exposure", "Foreign language", 1, 40, "Social, Law & Policy"],
+ ["Personal & Family Finance", 23, 70000, 112000, 31.5, 27.8, 74, "AI-Augmented Problem Solving", "Finance", 1, 70, "Agriculture & Life Sci."],
+ ["Applied Science & Tech.", 22, 54000, 96000, 19.5, 49.0, 72, "Physical + Problem Solving", "Misc. technologies", 1, 66, "Science & Computing"],
+ ["East Asian Studies", 21, 52000, 90000, 51.2, 49.6, 47, "Mixed / Strategy & Interpretation", "Ethnic studies", 1, 30, "Humanities & Fine Arts"],
+ ["Global Studies", 21, 64000, 90000, 46.3, 45.2, 54, "Mixed / Strategy & Interpretation", "International affairs", 1, 40, "Social, Law & Policy"],
+ ["Operations & Supply Chain", 21, 72000, 109000, 26.7, 28.7, 80, "AI-Augmented Problem Solving", "Business analytics", 1, 80, "Business (Eller)"],
+ ["Early Childhood Ed. (K\u20133)", 20, 45000, 52000, 43.8, 22.3, 82, "Human / Clinical", "Early childhood education", 0, 64, "Education"],
+ ["Physics", 20, 67000, 105000, 67.3, 29.1, 83, "Physical + Problem Solving", "Physics", 0, 76, "Science & Computing"],
+ ["Geography", 20, 50000, 88000, 34.7, 43.0, 66, "AI-Augmented Problem Solving", "Geography", 0, 52, "Social, Law & Policy"],
+ ["Music", 20, 44000, 75000, 38.4, 63.9, 52, "Mixed / Strategy & Interpretation", "Performing arts", 1, 24, "Humanities & Fine Arts"],
+ ["Engineering Management", 19, 83000, 100000, 40.6, 31.7, 82, "Physical + Problem Solving", "Industrial engineering", 1, 82, "Engineering & Optics"],
+ ["Chemistry", 19, 50000, 86000, 67.5, 42.8, 80, "Physical + Problem Solving", "Chemistry", 0, 68, "Science & Computing"],
+ ["Biosystems Engineering", 18, 75000, 105000, 46.3, 26.4, 89, "Physical + Problem Solving", "Misc. engineering", 1, 86, "Engineering & Optics"],
+ ["Music Education", 17, 48000, 60000, 59.9, 24.5, 78, "Human / Clinical", "Misc. education", 1, 60, "Humanities & Fine Arts"],
+ ["Education (General)", 17, 45000, 56000, 51.7, 28.1, 80, "Human / Clinical", "General education", 0, 62, "Education"],
+ ["Mining & Mineral Engineering", 17, 75000, 105000, 46.3, 26.4, 92, "Physical + Problem Solving", "Misc. engineering", 1, 88, "Engineering & Optics"],
+ ["GIS Technology", 16, 50000, 88000, 34.7, 43.0, 76, "AI-Augmented Problem Solving", "Geography", 1, 70, "Social, Law & Policy"],
+ ["Music Performance", 15, 44000, 75000, 38.4, 63.9, 58, "Mixed / Strategy & Interpretation", "Performing arts", 1, 18, "Humanities & Fine Arts"],
+ ["Software Engineering", 14, 87000, 120000, 32.7, 19.1, 84, "AI-Augmented Problem Solving", "Computer science", 1, 84, "Engineering & Optics"],
+ ["Environmental Engineering", 14, 75000, 105000, 46.3, 26.4, 89, "Physical + Problem Solving", "Misc. engineering", 1, 88, "Engineering & Optics"],
+ ["Classics", 14, 48000, 77000, 53.1, 54.0, 30, "High Content-Automation Exposure", "Foreign language", 1, 20, "Humanities & Fine Arts"],
+ ["Art History", 14, 45000, 91000, 47.8, 45.3, 45, "Mixed / Strategy & Interpretation", "Art history", 0, 24, "Humanities & Fine Arts"],
+ ["Rehabilitation Studies", 14, 43000, 60000, 53.8, 30.1, 82, "Human / Clinical", "Social services", 1, 66, "Education"],
+ ["Human Services", 13, 43000, 60000, 53.8, 30.1, 82, "Human / Clinical", "Social services", 0, 66, "Social, Law & Policy"],
+ ["Theatre Design & Production", 13, 44000, 75000, 38.4, 63.9, 66, "Physical + Problem Solving", "Performing arts", 1, 40, "Humanities & Fine Arts"],
+ ["Emergency Medical Services", 13, 62000, 80000, 24.7, 47.0, 92, "Human / Clinical", "Medical technicians", 1, 82, "Health, Nursing & Medicine"],
+ ["Agricultural Tech. Mgmt. & Ed.", 12, 56000, 80000, 22.5, 57.1, 74, "Physical + Problem Solving", "Agriculture", 1, 64, "Agriculture & Life Sci."],
+ ["Architectural Engineering", 12, 75000, 115000, 37.1, 15.6, 92, "Physical + Problem Solving", "Civil engineering", 1, 90, "Engineering & Optics"],
+ ["Musical Theatre", 12, 44000, 75000, 38.4, 63.9, 60, "Mixed / Strategy & Interpretation", "Performing arts", 1, 20, "Humanities & Fine Arts"],
+ ["Sustainable Plant Systems", 11, 46600, 79000, 36.6, 53.5, 74, "Physical + Problem Solving", "Animal & plant sciences", 1, 62, "Agriculture & Life Sci."],
+ ["Early Childhood Education", 11, 45000, 52000, 43.8, 22.3, 82, "Human / Clinical", "Early childhood education", 0, 64, "Education"],
+ ["Materials Science & Eng.", 11, 60000, 81000, 54.0, 22.5, 88, "Physical + Problem Solving", "Misc. physical sciences", 1, 84, "Engineering & Optics"],
+ ["Plant Sciences", 10, 46600, 79000, 36.6, 53.5, 74, "Physical + Problem Solving", "Animal & plant sciences", 0, 60, "Agriculture & Life Sci."],
+ ["French", 10, 48000, 77000, 53.1, 54.0, 33, "High Content-Automation Exposure", "Foreign language", 0, 28, "Humanities & Fine Arts"],
+ ["Italian", 10, 48000, 77000, 53.1, 54.0, 32, "High Content-Automation Exposure", "Foreign language", 0, 25, "Humanities & Fine Arts"],
+ ["Fashion / Apparel & Textiles", 10, 48000, 65000, 35.7, 45.6, 58, "Mixed / Strategy & Interpretation", "Family & consumer sciences", 1, 44, "Agriculture & Life Sci."],
+ ["Religious Studies", 10, 41600, 66000, 46.4, 47.5, 48, "Mixed / Strategy & Interpretation", "Theology & religion", 1, 26, "Humanities & Fine Arts"],
+ ["Art & Visual Culture Ed.", 9, 48000, 60000, 59.9, 24.5, 76, "Human / Clinical", "Misc. education", 1, 58, "Humanities & Fine Arts"],
+ ["Hydrology & Atmospheric Sci.", 9, 50000, 75000, 45.6, 31.4, 82, "Physical + Problem Solving", "Earth sciences", 1, 70, "Science & Computing"],
+ ["Agricultural Sciences (Other)", 8, 56000, 80000, 22.5, 57.1, 72, "Physical + Problem Solving", "Agriculture", 0, 62, "Agriculture & Life Sci."],
+ ["Gender & Women's Studies", 8, 52000, 90000, 51.2, 49.6, 47, "Mixed / Strategy & Interpretation", "Ethnic studies", 1, 28, "Social, Law & Policy"],
+ ["Special Education", 8, 46000, 56000, 61.1, 16.0, 86, "Human / Clinical", "Special education", 0, 76, "Education"],
+ ["Arabic", 8, 48000, 77000, 53.1, 54.0, 38, "High Content-Automation Exposure", "Foreign language", 0, 34, "Social, Law & Policy"],
+ ["Theatre Arts", 8, 44000, 75000, 38.4, 63.9, 60, "Mixed / Strategy & Interpretation", "Performing arts", 0, 22, "Humanities & Fine Arts"],
+ ["Middle Eastern & N. African St.", 7, 52000, 90000, 51.2, 49.6, 48, "Mixed / Strategy & Interpretation", "Ethnic studies", 1, 32, "Social, Law & Policy"],
+ ["Bioinformatics", 7, 52000, 100000, 71.9, 42.0, 84, "AI-Augmented Problem Solving", "Biochemistry", 1, 80, "Science & Computing"],
+ ["Applied Humanities / Multidisc.", 7, 52000, 80000, 40.4, 45.2, 52, "Mixed / Strategy & Interpretation", "Interdisciplinary studies", 1, 42, "Humanities & Fine Arts"],
+ ["Russian", 6, 48000, 77000, 53.1, 54.0, 33, "High Content-Automation Exposure", "Foreign language", 0, 28, "Humanities & Fine Arts"],
+ ["German Studies", 6, 48000, 77000, 53.1, 54.0, 33, "High Content-Automation Exposure", "Foreign language", 0, 28, "Humanities & Fine Arts"],
+ ["Applied Economics", 6, 72000, 115000, 41.6, 33.1, 78, "AI-Augmented Problem Solving", "Economics", 0, 76, "Agriculture & Life Sci."],
+ ["Medicine (B.S. in Medicine)", 6, 50000, 67000, 52.9, 45.1, 84, "Human / Clinical", "Health services", 1, 74, "Health, Nursing & Medicine"],
+ ["Latin American Studies", 5, 52000, 90000, 51.2, 49.6, 47, "Mixed / Strategy & Interpretation", "Ethnic studies", 1, 31, "Social, Law & Policy"],
+ ["Media Arts & Studies", 5, 50000, 80000, 19.3, 52.1, 38, "High Content-Automation Exposure", "Mass media", 0, 34, "Humanities & Fine Arts"],
+ ["Professional & Technical Writing", 5, 48000, 76000, 46.2, 48.5, 44, "High Content-Automation Exposure", "English language", 1, 42, "Social, Law & Policy"],
+ ["Illustration & Design", 5, 50000, 80000, 13.0, 37.1, 50, "Mixed / Strategy & Interpretation", "Commercial art & graphic design", 0, 44, "Humanities & Fine Arts"],
+ ["Mexican American Studies", 4, 52000, 90000, 51.2, 49.6, 48, "Mixed / Strategy & Interpretation", "Ethnic studies", 0, 30, "Social, Law & Policy"],
+ ["Engineering Physics", 4, 67000, 105000, 67.3, 29.1, 88, "Physical + Problem Solving", "Physics", 1, 86, "Engineering & Optics"],
+ ["Health Sciences (General)", 4, 50000, 67000, 52.9, 45.1, 78, "Human / Clinical", "Health services", 0, 68, "Health, Nursing & Medicine"],
+ ["Food Safety & Science", 3, 50000, 70000, 50.6, 48.3, 78, "Physical + Problem Solving", "Nutrition sciences", 1, 68, "Agriculture & Life Sci."],
+ ["Africana Studies", 3, 52000, 90000, 51.2, 49.6, 48, "Mixed / Strategy & Interpretation", "Ethnic studies", 0, 30, "Humanities & Fine Arts"],
+ ["American Indian Studies", 3, 52000, 90000, 51.2, 49.6, 52, "Mixed / Strategy & Interpretation", "Ethnic studies", 0, 30, "Social, Law & Policy"],
+ ["Engineering Technology", 3, 65000, 104000, 27.9, 44.4, 82, "Physical + Problem Solving", "Engineering technologies", 0, 76, "Engineering & Optics"],
+ ["Biotechnology", 3, 52000, 100000, 71.9, 42.0, 82, "Physical + Problem Solving", "Biochemistry", 1, 76, "Agriculture & Life Sci."],
+ ["Judaic Studies", 3, 41600, 66000, 46.4, 47.5, 46, "Mixed / Strategy & Interpretation", "Theology & religion", 1, 24, "Social, Law & Policy"],
+ ["Comparative Literature", 2, 48000, 76000, 46.2, 48.5, 32, "High Content-Automation Exposure", "English language", 1, 24, "Humanities & Fine Arts"],
+ ["Food Studies", 2, 50000, 70000, 50.6, 48.3, 64, "Mixed / Strategy & Interpretation", "Nutrition sciences", 1, 50, "Social, Law & Policy"],
+ ["Medical Humanities", 1, 45000, 75000, 30.9, 54.6, 56, "Mixed / Strategy & Interpretation", "Liberal arts", 1, 42, "Humanities & Fine Arts"]
+];
+
+const D = RAW.map((r,idx)=>({
+  id:idx, name:r[0], n:r[1], earlyPay:r[2], midPay:r[3], gradPct:r[4], underPct:r[5],
+  jobFit: +(100 - r[5]).toFixed(1),
+  aiLev: r[6], aiProfile: r[7], cat:r[8], proxy:!!r[9], use:r[10], school:r[11]
+}));
+
+const SCHOOLS = [
+  {key:"Engineering & Optics", label:"Engineering & Optics", css:"--s-eng"},
+  {key:"Science & Computing", label:"Science & Computing", css:"--s-sci"},
+  {key:"Business (Eller)", label:"Business (Eller)", css:"--s-bus"},
+  {key:"Health, Nursing & Medicine", label:"Health, Nursing & Med.", css:"--s-hlth"},
+  {key:"Social, Law & Policy", label:"Social, Law & Policy", css:"--s-soc"},
+  {key:"Agriculture & Life Sci.", label:"Ag. & Life Sciences", css:"--s-ag"},
+  {key:"Humanities & Fine Arts", label:"Humanities & Fine Arts", css:"--s-hum"},
+  {key:"Education", label:"Education", css:"--s-edu"},
+];
+const SCHOOL_MAP = Object.fromEntries(SCHOOLS.map(s=>[s.key,s]));
+
+const QUAD_CSS = { hu:"--q-hu", lu:"--q-lu", hx:"--q-hx", lx:"--q-lx" };
+
+const X_CFG = {
+  jobfit: {
+    subLabel: "College-level job rate (NY Fed)",
+    val: d => d.jobFit,
+    min: 30, max: 92, mid: 60.6,
+    ticks: [30, 45, 60, 75, 90],
+    fmtTick: v => v + "%",
+    leftLabel: "← Broader / mixed paths",
+    rightLabel: "Strong degree-job fit →",
+    leftColor: "#8c4a32", rightColor: "#1f5e3a",
+    midNote: "vertical midline = 60.6% all-majors avg (100% − underemployment)",
+    corners: {
+      hx: "HIGHER PAY & BROADER PATHS",
+      hu: "HIGHER PAY & STRONG JOB FIT",
+      lx: "LOWER PAY & BROADER PATHS",
+      lu: "LOWER PAY & STRONG JOB FIT"
+    },
+    quadLabels: [
+      {key:"hu", label:"Higher pay & strong job fit", css:"--q-hu"},
+      {key:"lu", label:"Lower pay & strong job fit", css:"--q-lu"},
+      {key:"hx", label:"Higher pay & broader paths", css:"--q-hx"},
+      {key:"lx", label:"Lower pay & broader paths", css:"--q-lx"}
+    ],
+    foot: "Degree-job fit (default X-axis): 100% minus the NY Fed underemployment rate (Feb 2026 / 2024 ACS). Measures the % of employed recent grads working in jobs that typically require a bachelor's degree. Click any bubble or table row to pin details."
+  },
+  ai: {
+    subLabel: "AI leverage & resilience (problem-solving + hands-on anchor)",
+    val: d => d.aiLev,
+    min: 0, max: 100, mid: 50,
+    ticks: [0, 25, 50, 75, 100],
+    fmtTick: v => String(v),
+    leftLabel: "← Content-automation exposed",
+    rightLabel: "AI leverage & hands-on →",
+    leftColor: "#8c4a32", rightColor: "#1f5e3a",
+    midNote: "vertical midline = 50 (mixed AI impact)",
+    corners: {
+      hx: "HIGHER PAY & CONTENT-EXPOSED",
+      hu: "HIGHER PAY & AI-LEVERAGED / HANDS-ON",
+      lx: "LOWER PAY & CONTENT-EXPOSED",
+      lu: "LOWER PAY & AI-LEVERAGED / HANDS-ON"
+    },
+    quadLabels: [
+      {key:"hu", label:"Higher pay & AI-leveraged / hands-on", css:"--q-hu"},
+      {key:"lu", label:"Lower pay & AI-leveraged / hands-on", css:"--q-lu"},
+      {key:"hx", label:"Higher pay & content-exposed", css:"--q-hx"},
+      {key:"lx", label:"Lower pay & content-exposed", css:"--q-lx"}
+    ],
+    foot: "AI leverage & resilience (0–100): synthesizes problem-solving augmentation (systems, quantitative, and analytical degrees where AI acts as a force multiplier) + physical/clinical/human-in-the-loop anchoring (grounded in Pew Research & Eloundou et al. O*NET task analysis). Hover any major to see its AI-era profile category."
+  },
+  editorial: {
+    subLabel: "Editorial AI-era usefulness",
+    val: d => d.use,
+    min: 0, max: 100, mid: 50,
+    ticks: [0, 25, 50, 75, 100],
+    fmtTick: v => String(v),
+    leftLabel: "← Less useful",
+    rightLabel: "Useful →",
+    leftColor: "#a8322f", rightColor: "#1f5e3a",
+    midNote: "vertical midline = 50",
+    corners: {
+      hx: "HIGH PAYING & LESS USEFUL",
+      hu: "HIGH PAYING & USEFUL",
+      lx: "LOW PAYING & LESS USEFUL",
+      lu: "LOW PAYING & USEFUL"
+    },
+    quadLabels: [
+      {key:"hu", label:"High paying & useful", css:"--q-hu"},
+      {key:"lu", label:"Low paying & useful", css:"--q-lu"},
+      {key:"hx", label:"High paying & less useful", css:"--q-hx"},
+      {key:"lx", label:"Low paying & less useful", css:"--q-lx"}
+    ],
+    foot: "Editorial usefulness (0–100): adapted from @JoshuaBarzon's viral chart scale. It is an opinionated score—switch to Degree-job fit for 100% empirical NY Fed data, or AI leverage for problem-solving + hands-on resilience."
+  }
+};
+
+const PAY_CFG = {
+  early: {
+    label: "Early-career pay (ages 22–27)",
+    mid: 58000,
+    full:  { min: 38000, max: 95000, ticks:[40000,50000,60000,70000,80000,90000] },
+    focus: { min: 38000, max: 66000, ticks:[40000,45000,50000,55000,60000,65000] }
+  },
+  mid: {
+    label: "Mid-career pay (ages 35–45)",
+    mid: 87000,
+    full:  { min: 48000, max: 140000, ticks:[50000,60000,70000,80000,90000,100000,110000,120000,130000,140000] },
+    focus: { min: 50000, max: 104000, ticks:[50000,60000,70000,80000,90000,100000] }
+  }
+};
+
+const state = {
+  xMode: "jobfit",
+  payMode: "early",
+  zoomMode: "full",
+  colorMode: "school",
+  layoutMode: "exact",
+  filterKey: null,
+  query: "",
+  hovered: null,
+  pinned: null
+};
+
+const W=1440, H=1120, M={l:74,r:40,t:64,b:72};
+const RMAX=38, NMAX=550;
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById('chart');
+const tip=document.getElementById('tip');
+const fmtK=n=>"$"+Math.round(n/1000)+"k";
+
+function el(t,a={},p){
+  const e=document.createElementNS(NS,t);
+  for(const k in a) e.setAttribute(k,a[k]);
+  if(p) p.appendChild(e);
+  return e;
+}
+
+function getPay(d){ return state.payMode==="early" ? d.earlyPay : d.midPay; }
+function getX(d){ return X_CFG[state.xMode].val(d); }
+function getQuadKey(d){
+  const p=getPay(d), pmid=PAY_CFG[state.payMode].mid;
+  const xv=getX(d), xmid=X_CFG[state.xMode].mid;
+  return xv>=xmid ? (p>=pmid?"hu":"lu") : (p>=pmid?"hx":"lx");
+}
+function getColorVar(d){
+  return state.colorMode==="school" ? SCHOOL_MAP[d.school].css : QUAD_CSS[getQuadKey(d)];
+}
+function getGroupKey(d){
+  return state.colorMode==="school" ? d.school : getQuadKey(d);
+}
+function sr(d){ return Math.max(3.0, Math.sqrt(d.n/NMAX)*RMAX); }
+
+function getScales(){
+  const xcfg = X_CFG[state.xMode];
+  const pcfg = PAY_CFG[state.payMode];
+  const rng = pcfg[state.zoomMode];
+  const sx = v => M.l + ((v - xcfg.min) / (xcfg.max - xcfg.min)) * (W - M.l - M.r);
+  const sy = p => H - M.b - ((p - rng.min) / (rng.max - rng.min)) * (H - M.t - M.b);
+  return { sx, sy, xcfg, pmin:rng.min, pmax:rng.max, pmid:pcfg.mid, pticks:rng.ticks };
+}
+
+function renderLegend(){
+  const leg=document.getElementById('legend');
+  leg.innerHTML="";
+  const items = state.colorMode==="school" ? SCHOOLS : X_CFG[state.xMode].quadLabels;
+  items.forEach(it=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='pill'+(state.filterKey===it.key?' active':(state.filterKey?' dimmed':''));
+    btn.innerHTML=`<i class="sw" style="background:var(${it.css})"></i>${it.label}`;
+    btn.title=`Click to filter by ${it.label}`;
+    btn.addEventListener('click',()=>{
+      state.filterKey = state.filterKey===it.key ? null : it.key;
+      renderLegend();
+      applyHighlights();
+    });
+    leg.appendChild(btn);
+  });
+
+  const hint=document.createElement('span');
+  hint.className='hint-inline';
+  hint.textContent = state.filterKey ? "Filtered — click active pill to reset" : "Click a pill to filter · Hover or click any bubble";
+  leg.appendChild(hint);
+}
+
+function renderChart(){
+  svg.innerHTML="";
+  const { sx, sy, xcfg, pmin, pmax, pmid, pticks } = getScales();
+  const pcfg = PAY_CFG[state.payMode];
+  document.getElementById('subtitle').textContent =
+    `All 144 active UA bachelor's majors · ${pcfg.label} × ${xcfg.subLabel} · Bubble size = UA 2023-24 grads (IPEDS)`;
+  document.getElementById('xFoot').textContent = xcfg.foot;
+
+  const gAxes=el('g',{},svg);
+  const gBub=el('g',{},svg);
+  const gLbl=el('g',{},svg);
+  const gDyn=el('g',{},svg);
+
+  pticks.forEach(p=>{
+    const y=sy(p);
+    el('line',{x1:M.l,x2:W-M.r,y1:y,y2:y,stroke:"var(--grid)","stroke-width":1},gAxes);
+    const t=el('text',{x:M.l-10,y:y+4,"text-anchor":"end","font-size":11,fill:"var(--ink3)"},gAxes);
+    t.textContent=fmtK(p);
+  });
+
+  const midY=sy(pmid), midX=sx(xcfg.mid);
+  xcfg.ticks.forEach(v=>{
+    const x=sx(v);
+    const t=el('text',{x,y:midY+18,"text-anchor":"middle","font-size":10,fill:"var(--ink3)"},gAxes);
+    t.textContent=xcfg.fmtTick(v);
+    el('line',{x1:x,x2:x,y1:midY-4,y2:midY+4,stroke:"var(--axis)"},gAxes);
+  });
+  el('line',{x1:M.l,x2:W-M.r,y1:midY,y2:midY,stroke:"var(--axis)","stroke-width":1.4},gAxes);
+  el('line',{x1:midX,x2:midX,y1:M.t,y2:H-M.b,stroke:"var(--axis)","stroke-width":1.4},gAxes);
+
+  const T=(x,y,s,a,parent=gAxes)=>{const t=el('text',Object.assign({x,y},a),parent);t.textContent=s;return t;};
+  T(midX+10,M.t-16,"↑ High paying",{"font-size":22,"font-weight":800,fill:"var(--ink)"});
+  T(midX+10,H-M.b+46,"↓ Low paying",{"font-size":22,"font-weight":800,fill:"var(--ink)"});
+  T(M.l,midY-12,xcfg.leftLabel,{"font-size":20.5,"font-weight":800,fill:xcfg.leftColor});
+  T(W-M.r,midY-12,xcfg.rightLabel,{"font-size":20.5,"font-weight":800,fill:xcfg.rightColor,"text-anchor":"end"});
+
+  const ck={"font-size":11,"font-weight":700,fill:"var(--ink3)","letter-spacing":1.05};
+  T(M.l,M.t-16,xcfg.corners.hx,ck);
+  T(W-M.r,M.t-16,xcfg.corners.hu,Object.assign({"text-anchor":"end"},ck));
+  T(M.l,H-M.b+46,xcfg.corners.lx,ck);
+  T(W-M.r,H-M.b+46,xcfg.corners.lu,Object.assign({"text-anchor":"end"},ck));
+  T(M.l+6,midY+33,`midline = ${fmtK(pmid)} all-majors median · ${xcfg.midNote}`,{"font-size":10,fill:"var(--ink3)"});
+
+  const visible = [];
+  const offHigh = [];
+  const offLow = [];
+  D.forEach(d=>{
+    d.g = null; d.lbl = null; d.line = null; d.visible = false;
+    const p = getPay(d);
+    d.r = sr(d);
+    d.tx = sx(getX(d));
+    d.ty = sy(p);
+    d.x = d.tx;
+    d.y = d.ty;
+    if(p > pmax) offHigh.push(d);
+    else if(p < pmin) offLow.push(d);
+    else { d.visible = true; visible.push(d); }
+  });
+
+  const offBoxes = [];
+  if(offHigh.length){
+    const minP = Math.min(...offHigh.map(getPay)), maxP = Math.max(...offHigh.map(getPay));
+    const bx = W - M.r - 418, by = M.t + 6, bw = 414, bh = 28;
+    const gOff = el('g',{class:"offrange",tabindex:0},gAxes);
+    el('rect',{x:bx,y:by,width:bw,height:bh},gOff);
+    T(bx+bw/2, by+18, `↑ ${offHigh.length} higher-paying majors (${fmtK(minP)}–${fmtK(maxP)}) · Show full range`, {"text-anchor":"middle"}, gOff);
+    gOff.addEventListener('click',()=>setZoom('full'));
+    offBoxes.push({x:bx-4,y:by-4,w:bw+8,h:bh+8});
+  }
+  if(offLow.length){
+    const bx = M.l + 10, by = H - M.b - 34, bw = 270, bh = 28;
+    const gOff = el('g',{class:"offrange",tabindex:0},gAxes);
+    el('rect',{x:bx,y:by,width:bw,height:bh},gOff);
+    T(bx+bw/2, by+18, `↓ ${offLow.length} lower-paying majors · Show full range`, {"text-anchor":"middle"}, gOff);
+    gOff.addEventListener('click',()=>setZoom('full'));
+    offBoxes.push({x:bx-4,y:by-4,w:bw+8,h:bh+8});
+  }
+
+  // 1:1 true-scale size key INSIDE the SVG (upper-left empty space)
+  const keyX = M.l + 14, keyY = M.t + 14;
+  const gKey = el('g',{},gAxes);
+  T(keyX, keyY + 11, "BUBBLE SIZE (1:1 SCALE · UA 2023–24 GRADS)", {"font-size":10,"font-weight":700,fill:"var(--ink3)","letter-spacing":0.7}, gKey);
+  const keyBaseY = keyY + 38 + RMAX*2;
+  let kx = keyX + 4;
+  [[25,"25"],[150,"150"],[500,"500"]].forEach(([n,lbl])=>{
+    const r = Math.sqrt(n/NMAX)*RMAX;
+    el('circle',{cx:kx+r, cy:keyBaseY-r, r, fill:"none", stroke:"#878379", "stroke-width":1.2}, gKey);
+    T(kx+r, keyBaseY-2*r-6, lbl, {"text-anchor":"middle","font-size":10.5,"font-weight":600,fill:"var(--ink2)"}, gKey);
+    kx += 2*r + 22;
+  });
+  const keyBox = { x: keyX - 6, y: keyY - 4, w: Math.max(250, kx - keyX) + 8, h: (keyBaseY - keyY) + 16 };
+
+  // Positioning pass
+  if(state.layoutMode === "exact"){
+    const groups = new Map();
+    visible.forEach(d=>{
+      const k = `${getX(d)}|${getPay(d)}`;
+      if(!groups.has(k)) groups.set(k,[]);
+      groups.get(k).push(d);
+    });
+    groups.forEach(arr=>{
+      if(arr.length < 2) return;
+      arr.sort((a,b)=>b.r-a.r);
+      const nested = [arr[0]];
+      const fan = [];
+      for(let i=1;i<arr.length;i++){
+        if(nested[nested.length-1].r - arr[i].r >= 3.0) nested.push(arr[i]);
+        else fan.push(arr[i]);
+      }
+      if(!fan.length) return;
+      const lastNested = nested[nested.length-1];
+      if(lastNested.r <= 8.5){ fan.unshift(nested.pop()); }
+      const step = Math.max(7.2, Math.min(13, Math.max(...fan.map(d=>d.r))*2 + 1.5));
+      const start = -((fan.length-1)*step)/2;
+      const onRight = getX(arr[0]) >= xcfg.mid;
+      fan.forEach((d,i)=>{
+        let nx = d.tx + start + i*step;
+        if(onRight) nx = Math.max(midX + 2.5, nx);
+        else nx = Math.min(midX - 2.5, nx);
+        nx = Math.max(M.l + d.r, Math.min(W - M.r - d.r, nx));
+        d.x = nx;
+      });
+    });
+  } else {
+    visible.forEach((d,i)=>{
+      d.x = d.tx + Math.sin(i*12.9898)*1.5;
+      d.y = d.ty + Math.cos(i*78.233)*1.5;
+    });
+    const MAX_DRIFT = 54;
+    for(let it=0; it<260; it++){
+      for(const d of visible){
+        d.x += (d.tx - d.x) * 0.06;
+        d.y += (d.ty - d.y) * 0.06;
+      }
+      for(let i=0;i<visible.length;i++){
+        for(let j=i+1;j<visible.length;j++){
+          const a=visible[i], b=visible[j];
+          let dx=b.x-a.x, dy=b.y-a.y, dist=Math.hypot(dx,dy)||0.01;
+          const min = a.r + b.r + 2.0;
+          if(dist < min){
+            const k=(min-dist)/dist/2;
+            const wa=b.r/(a.r+b.r), wb=a.r/(a.r+b.r);
+            a.x -= dx*k*wa*1.8; a.y -= dy*k*wa*1.8;
+            b.x += dx*k*wb*1.8; b.y += dy*k*wb*1.8;
+          }
+        }
+      }
+      for(const d of visible){
+        const p = getPay(d), xv = getX(d);
+        const yPad = d.r < 14 ? d.r + 2 : 5;
+        if(p >= pmid) d.y = Math.min(d.y, midY - yPad);
+        else d.y = Math.max(d.y, midY + yPad);
+
+        const xPad = d.r < 14 ? d.r + 2 : 5;
+        if(xv > xcfg.mid) d.x = Math.max(d.x, midX + xPad);
+        else if(xv < xcfg.mid) d.x = Math.min(d.x, midX - xPad);
+        else d.x = Math.max(d.x, midX);
+
+        const ddx = d.x - d.tx, ddy = d.y - d.ty, dr = Math.hypot(ddx, ddy);
+        if(dr > MAX_DRIFT){ d.x = d.tx + (ddx/dr)*MAX_DRIFT; d.y = d.ty + (ddy/dr)*MAX_DRIFT; }
+        d.x = Math.max(M.l + d.r, Math.min(W - M.r - d.r, d.x));
+        d.y = Math.max(M.t + d.r, Math.min(H - M.b - d.r, d.y));
+      }
+    }
+  }
+
+  const sorted = [...visible].sort((a,b)=>b.r-a.r);
+  sorted.forEach(d=>{
+    const col = `var(${getColorVar(d)})`;
+    const g = el('g',{class:"bub", tabindex:0, "aria-label":d.name}, gBub);
+    const vis = el('circle',{class:"vis", cx:d.x, cy:d.y, r:d.r}, g);
+    vis.style.fill = col;
+    vis.style.fillOpacity = state.layoutMode==="exact" ? 0.78 : 0.85;
+    if(d.r < 9.5){
+      el('circle',{cx:d.x, cy:d.y, r:10, fill:"transparent", stroke:"none"}, g);
+    }
+    d.g = g;
+
+    g.addEventListener('mouseenter',e=>{ state.hovered = d; applyHighlights(); showTip(e,d); });
+    g.addEventListener('mousemove',e=>{ if(state.pinned!==d) positionTip(e); });
+    g.addEventListener('mouseleave',()=>{ state.hovered = null; applyHighlights(); if(!state.pinned) hideTip(); else showPinnedTip(); });
+    g.addEventListener('click',e=>{
+      e.stopPropagation();
+      state.pinned = (state.pinned === d) ? null : d;
+      applyHighlights();
+      if(state.pinned) showTip(e, d, true); else hideTip();
+      renderTableHighlight();
+    });
+    g.addEventListener('focus',()=>{
+      state.hovered = d; applyHighlights();
+      const b=g.getBoundingClientRect(); showTip({clientX:b.right,clientY:b.top},d);
+    });
+    g.addEventListener('blur',()=>{
+      state.hovered = null; applyHighlights();
+      if(!state.pinned) hideTip();
+    });
+  });
+
+  // Greedy label placement (largest first; smaller majors that don't fit cleanly reveal on hover/search)
+  const placed = [];
+  const meas = el('text',{class:"lbl",x:-999,y:-999},svg);
+  const box=(x,y,w,h)=>({x,y,w,h});
+  const hit=(a,b)=>a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
+  const hitsBubble=(bx,self)=>{
+    for(const o of visible){
+      if(o===self) continue;
+      const cx=Math.max(bx.x,Math.min(o.x,bx.x+bx.w));
+      const cy=Math.max(bx.y,Math.min(o.y,bx.y+bx.h));
+      if(Math.hypot(o.x-cx,o.y-cy)<o.r+1.6) return true;
+    }
+    return false;
+  };
+  const chartBox = { x: M.l - 10, y: M.t, w: W - M.l - M.r + 14, h: H - M.t - M.b };
+  const obstacleBoxes = [
+    box(midX-3, M.t, 6, H-M.t-M.b),
+    box(M.l, midY-3, W-M.l-M.r, 6),
+    box(M.l-4, midY-36, 305, 28),
+    box(W-M.r-315, midY-36, 318, 28),
+    box(M.l, midY+8, 520, 32),
+    keyBox,
+    ...offBoxes
+  ];
+
+  const padBox = b => box(b.x - 3.5, b.y - 2, b.w + 7, b.h + 4);
+
+  const placeLabel = (d) => {
+    const small = d.r < 9;
+    const lblClass = 'lbl' + (small ? ' sm' : '');
+    const name = d.name + (d.proxy ? " †" : "");
+    meas.setAttribute('class', lblClass);
+    meas.textContent = name;
+    const bb = meas.getBBox();
+    const w = bb.width, h = small ? 11.5 : 14, pad = 4.5;
+    const cands = [
+      [d.x+d.r+pad, d.y-h/2, 'start'],
+      [d.x-d.r-pad-w, d.y-h/2, 'end'],
+      [d.x-w/2, d.y-d.r-pad-h, 'middle'],
+      [d.x-w/2, d.y+d.r+pad, 'middle'],
+      [d.x+d.r*0.72+pad, d.y-d.r*0.72-h, 'start'],
+      [d.x-d.r*0.72-pad-w, d.y-d.r*0.72-h, 'end'],
+      [d.x+d.r*0.72+pad, d.y+d.r*0.72, 'start'],
+      [d.x-d.r*0.72-pad-w, d.y+d.r*0.72, 'end']
+    ];
+    if(d.r > 30 && w < d.r*1.85) cands.unshift([d.x-w/2, d.y-h/2, 'inside']);
+
+    for(const [x,y,mode] of cands){
+      const b = box(x,y,w,h), pb = padBox(b);
+      if(b.x<chartBox.x || b.x+b.w>chartBox.x+chartBox.w || b.y<chartBox.y || b.y+b.h>chartBox.y+chartBox.h) continue;
+      if(placed.some(p=>hit(p,pb)) || obstacleBoxes.some(p=>hit(p,b))) continue;
+      if(mode!=='inside' && hitsBubble(b,d)) continue;
+      placed.push(pb);
+      const t = el('text',{class:lblClass, x, y:y+h-(small?2.2:3.0)}, gLbl);
+      t.textContent = name;
+      d.lbl = t;
+      return;
+    }
+
+    // Leader line fallback (cap distance slightly tighter for 144 majors to prevent spaghetti)
+    const dists = d.n >= 40 ? [16,28,42,58,76] : [14,24,36];
+    for(const dist of dists){
+      for(let k=0;k<16;k++){
+        const ang = k*Math.PI/8;
+        const ex = d.x + Math.cos(ang)*(d.r+dist), ey = d.y + Math.sin(ang)*(d.r+dist);
+        const right = Math.cos(ang) >= 0;
+        const x = right ? ex+3 : ex-w-3, y = ey-h/2;
+        const b = box(x,y,w,h), pb = padBox(b);
+        if(b.x<chartBox.x || b.x+b.w>chartBox.x+chartBox.w || b.y<chartBox.y || b.y+b.h>chartBox.y+chartBox.h) continue;
+        if(placed.some(p=>hit(p,pb)) || obstacleBoxes.some(p=>hit(p,b)) || hitsBubble(b,d)) continue;
+        placed.push(pb);
+        const ln = el('line',{
+          class:'ldr',
+          x1:d.x+Math.cos(ang)*(d.r+1.4), y1:d.y+Math.sin(ang)*(d.r+1.4),
+          x2:ex, y2:ey, stroke:'#9a968c', 'stroke-width':0.8
+        }, gLbl);
+        const t = el('text',{class:lblClass, x, y:y+h-(small?2.2:3.0)}, gLbl);
+        t.textContent = name;
+        d.line = ln;
+        d.lbl = t;
+        return;
+      }
+    }
+  };
+
+  [...visible].sort((a,b)=>b.n-a.n).forEach(placeLabel);
+  meas.remove();
+
+  svg._gDyn = gDyn;
+  applyHighlights();
+}
+
+function matchesFilters(d){
+  if(state.filterKey && getGroupKey(d) !== state.filterKey) return false;
+  if(state.query){
+    const q = state.query;
+    const ok = d.name.toLowerCase().includes(q)
+      || d.school.toLowerCase().includes(q)
+      || d.cat.toLowerCase().includes(q)
+      || d.aiProfile.toLowerCase().includes(q);
+    if(!ok) return false;
+  }
+  return true;
+}
+
+function applyHighlights(){
+  const active = state.hovered || state.pinned;
+  const gDyn = svg._gDyn;
+  if(gDyn) gDyn.innerHTML = "";
+
+  const searchMatches = [];
+  D.forEach(d=>{
+    if(!d.visible || !d.g) return;
+    const keep = matchesFilters(d);
+    const isFocus = active && active === d;
+    const hoverDim = active && active !== d;
+
+    d.g.classList.toggle('dim', !keep);
+    d.g.classList.toggle('hover-dim', keep && hoverDim);
+    d.g.classList.toggle('hl', !!isFocus);
+
+    if(d.lbl){
+      d.lbl.classList.toggle('dim', !keep);
+      d.lbl.classList.toggle('hover-dim', keep && hoverDim);
+      d.lbl.classList.toggle('hl', !!isFocus);
+    }
+    if(d.line){
+      d.line.classList.toggle('dim', !keep);
+      d.line.classList.toggle('hover-dim', keep && hoverDim);
+      d.line.classList.toggle('hl', !!isFocus);
+    }
+    if(state.query && keep && !d.lbl) searchMatches.push(d);
+  });
+
+  // Show dynamic labels for searched majors that had no static label (up to 8) or hovered/pinned major
+  const dynList = active && active.visible && !active.lbl ? [active] : searchMatches.slice(0, 8);
+  dynList.forEach(d=>{
+    const name = d.name + (d.proxy ? " †" : "");
+    const t = el('text',{
+      class:'lbl hl',
+      x: d.x > W - 260 ? d.x - d.r - 6 : d.x + d.r + 6,
+      y: d.y + 4,
+      "text-anchor": d.x > W - 260 ? "end" : "start"
+    }, gDyn);
+    t.textContent = name;
+  });
+}
+
+function showTip(e, d, pinned=false){
+  const isEarly = state.payMode === "early";
+  let extraNote = "";
+  if(d.name === "Pharmaceutical Sciences"){
+    extraNote = `<div class="note">NY Fed's $40k early-career figure reflects bachelor's-only holders (67.4% earn a PharmD or graduate degree, where earnings jump sharply).</div>`;
+  } else if(d.name === "Law (B.A.)"){
+    extraNote = `<div class="note">One of the few undergraduate B.A. in Law programs in the U.S.; many grads go on to law school (JD) or policy/compliance roles.</div>`;
+  } else if(d.name === "Optical Sciences & Eng."){
+    extraNote = `<div class="note">Wyant College of Optical Sciences — one of the premier optics engineering programs in the country.</div>`;
+  } else if(d.gradPct >= 50){
+    extraNote = `<div class="note">${d.gradPct}% of graduates earn a graduate degree; NY Fed wage figures above reflect bachelor's-only holders.</div>`;
+  }
+
+  tip.innerHTML = `<b>${d.name}</b> <span class="k">· ${d.school}</span><br>
+    <span class="k">UA grads 2023–24:</span> ${d.n.toLocaleString()}<br>
+    <span class="k">Early-career pay (22–27):</span> <span class="${isEarly?'hi':''}">$${d.earlyPay.toLocaleString()}</span>${d.proxy?' †':''}<br>
+    <span class="k">Mid-career pay (35–45):</span> <span class="${!isEarly?'hi':''}">$${d.midPay.toLocaleString()}</span>${d.proxy?' †':''}<br>
+    <span class="k">College-level job rate:</span> <span class="${state.xMode==='jobfit'?'hi':''}">${d.jobFit.toFixed(1)}%</span> <span class="k">(${d.underPct}% underemp)</span><br>
+    <span class="k">Grad degree share:</span> ${d.gradPct}% · <span class="k">NY Fed:</span> ${d.cat}<br>
+    <span class="k">AI leverage &amp; resilience:</span> <span class="${state.xMode==='ai'?'hi':''}">${d.aiLev}/100</span> · <span class="k">Editorial:</span> <span class="${state.xMode==='editorial'?'hi':''}">${d.use}/100</span><br>
+    <span class="tag">${d.aiProfile}</span>${extraNote}
+    ${pinned ? '<div class="pin">Pinned — click background or press Esc to close</div>' : ''}`;
+  tip.style.display = 'block';
+  positionTip(e);
+}
+
+function showPinnedTip(){
+  const d = state.pinned;
+  if(!d || !d.visible || !d.g){ hideTip(); return; }
+  const b = d.g.getBoundingClientRect();
+  showTip({ clientX: b.right, clientY: b.top }, d, true);
+}
+
+function positionTip(e){
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = e.clientX + 16, y = e.clientY + 14;
+  if(x + tw > innerWidth - 10) x = Math.max(10, e.clientX - tw - 16);
+  if(y + th > innerHeight - 10) y = Math.max(10, e.clientY - th - 14);
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
+}
+
+function hideTip(){ tip.style.display = 'none'; }
+
+function bindSeg(id, onChange){
+  const wrap = document.getElementById(id);
+  wrap.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      wrap.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+      onChange(btn.dataset.val);
+    });
+  });
+}
+
+function setZoom(val){
+  state.zoomMode = val;
+  document.querySelectorAll('#zoomSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===val));
+  state.pinned = null; hideTip();
+  renderChart();
+}
+
+bindSeg('xSeg', val=>{ state.xMode = val; state.pinned = null; hideTip(); if(state.colorMode==='quadrant') renderLegend(); renderChart(); });
+bindSeg('paySeg', val=>{ state.payMode = val; state.pinned = null; hideTip(); renderChart(); });
+bindSeg('zoomSeg', val=>{ setZoom(val); });
+bindSeg('colorSeg', val=>{ state.colorMode = val; state.filterKey = null; renderLegend(); renderChart(); renderTable(); });
+bindSeg('layoutSeg', val=>{ state.layoutMode = val; state.pinned = null; hideTip(); renderChart(); });
+
+document.getElementById('q').addEventListener('input', e=>{
+  state.query = e.target.value.trim().toLowerCase();
+  applyHighlights();
+});
+
+svg.addEventListener('click', ()=>{
+  if(state.pinned){ state.pinned = null; hideTip(); applyHighlights(); renderTableHighlight(); }
+});
+window.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && state.pinned){
+    state.pinned = null; hideTip(); applyHighlights(); renderTableHighlight();
+  }
+});
+
+// Sortable data table
+const tb = document.querySelector('#tbl tbody');
+let sortK = 'n', sortDir = -1;
+
+function renderTable(){
+  document.querySelectorAll('#tbl th').forEach(th=>{
+    th.classList.toggle('sorted', th.dataset.k === sortK);
+    th.classList.toggle('asc', th.dataset.k === sortK && sortDir === 1);
+  });
+  const rows = [...D].sort((a,b)=>{
+    const A=a[sortK], B=b[sortK];
+    return (typeof A==='string' ? A.localeCompare(B) : A-B) * sortDir;
+  });
+  tb.innerHTML = rows.map(d=>{
+    const c = `var(${SCHOOL_MAP[d.school].css})`;
+    return `<tr data-id="${d.id}" class="${state.pinned===d?'pinned':''}">
+      <td><i class="dot-sm" style="background:${c}"></i>${d.name}${d.proxy?' †':''}</td>
+      <td>${d.school}</td>
+      <td class="n">${d.n.toLocaleString()}</td>
+      <td class="n">$${d.earlyPay.toLocaleString()}</td>
+      <td class="n">$${d.midPay.toLocaleString()}</td>
+      <td class="n">${d.jobFit.toFixed(1)}%</td>
+      <td class="n">${d.gradPct.toFixed(1)}%</td>
+      <td class="n">${d.aiLev}</td>
+      <td>${d.aiProfile}</td>
+      <td class="n">${d.use}</td>
+      <td>${d.cat}</td>
+    </tr>`;
+  }).join('');
+
+  tb.querySelectorAll('tr').forEach(tr=>{
+    tr.addEventListener('click',()=>{
+      const d = D[Number(tr.dataset.id)];
+      if(!d.visible && state.zoomMode==='focus') setZoom('full');
+      state.pinned = d;
+      applyHighlights();
+      renderTableHighlight();
+      svg.scrollIntoView({behavior:'smooth', block:'center'});
+      setTimeout(()=>showPinnedTip(), 280);
+    });
+  });
+}
+
+function renderTableHighlight(){
+  tb.querySelectorAll('tr').forEach(tr=>{
+    tr.classList.toggle('pinned', !!state.pinned && Number(tr.dataset.id)===state.pinned.id);
+  });
+}
+
+document.querySelectorAll('#tbl th').forEach(th=>th.addEventListener('click',()=>{
+  const k = th.dataset.k;
+  sortDir = (sortK===k) ? -sortDir : (k==='name'||k==='school'||k==='cat'||k==='aiProfile' ? 1 : -1);
+  sortK = k;
+  renderTable();
+}));
+
+(function applyParams(){
+  const p = new URLSearchParams(location.search);
+  if(['jobfit','ai','editorial'].includes(p.get('x'))) state.xMode=p.get('x');
+  if(p.get('pay')==='mid') state.payMode='mid';
+  if(p.get('zoom')==='focus') state.zoomMode='focus';
+  if(p.get('color')==='quadrant') state.colorMode='quadrant';
+  if(p.get('layout')==='declutter') state.layoutMode='declutter';
+  if(p.get('q')){ state.query=p.get('q').trim().toLowerCase(); document.getElementById('q').value=p.get('q'); }
+  document.querySelectorAll('#xSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.xMode));
+  document.querySelectorAll('#paySeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.payMode));
+  document.querySelectorAll('#zoomSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.zoomMode));
+  document.querySelectorAll('#colorSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.colorMode));
+  document.querySelectorAll('#layoutSeg button').forEach(b=>b.classList.toggle('on', b.dataset.val===state.layoutMode));
+})();
+
+renderLegend();
+renderChart();
+renderTable();
+</script>
+</body>
+</html>
