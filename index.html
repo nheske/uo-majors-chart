@@ -939,7 +939,7 @@ function showTip(e, d, pinned=false){
   const isEarly = state.payMode === "early";
   let extraNote = "";
   if(d.notAtUO){
-    extraNote = `<div class="note">National NY Fed benchmark — not offered as a bachelor's major at UO (offered at schools with engineering/nursing programs such as OSU or UW).</div>`;
+    extraNote = `<div class="note">National NY Fed benchmark — not offered as a bachelor's major at UO.</div>`;
   } else if(d.name === "Business Administration"){
     extraNote = `<div class="note">Bundles UO Business concentrations (Finance, Analytics, Marketing, Management) under the "General business" median.</div>`;
   } else if(d.gradPct >= 50){
