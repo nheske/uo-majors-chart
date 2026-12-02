@@ -1,0 +1,88 @@
+major,school,grads_2024_25,early_career_pay,mid_career_pay,emp_rate_pct,underemployment_pct,in_field_pct,transferability,satisfaction_pct,mobility_lift_pct,grad_degree_pct,nyfed_field,pay_is_proxy,new_major,not_at_uo
+Business Administration,Business,598,60000,90000,95.7,50.4,35,88,66,86,25.3,General business,0,0,0
+Accounting,Business,134,68000,97000,97.4,21.2,62,82,70,101,33.7,Accounting,0,0,0
+Advertising,Journalism,274,60000,92000,94.3,38.1,36,74,58,90,22.8,Advertising & public relations,0,0,0
+Public Relations,Journalism,150,60000,92000,94.3,38.1,35,74,58,90,22.8,Advertising & public relations,0,0,0
+Journalism,Journalism,124,49000,87000,97.7,43.3,24,62,48,80,26.3,Journalism,0,0,0
+Media Studies,Journalism,17,50000,80000,94.8,52.1,22,60,52,65,19.3,Mass media,0,0,0
+Psychology,Arts & Sciences,411,45000,72000,95.0,48.3,28,76,58,49,51.9,Psychology,0,0,0
+General Social Science,Arts & Sciences,262,45200,75000,97.7,38.0,18,66,55,55,39.3,General social sciences,0,0,0
+Political Science,Arts & Sciences,164,52000,100000,95.5,48.7,20,76,55,107,52.7,Political science,0,0,0
+Economics,Arts & Sciences,109,72000,115000,96.5,33.1,28,90,72,138,41.6,Economics,0,0,0
+Sociology,Arts & Sciences,81,49900,79000,95.4,52.0,18,64,51,63,39.1,Sociology,0,0,0
+Anthropology,Arts & Sciences,59,45000,65000,92.1,55.3,15,56,54,34,48.2,Anthropology,0,0,0
+Geography,Arts & Sciences,20,50000,88000,98.4,43.0,30,64,61,82,34.7,Geography,0,0,0
+Spatial Data Science,Arts & Sciences,10,50000,88000,98.4,43.0,52,80,70,82,34.7,Geography,1,0,0
+Global Studies,Arts & Sciences,49,64000,90000,93.9,45.2,20,66,56,86,46.3,International affairs,1,0,0
+Human Physiology,Arts & Sciences,203,46000,80000,95.6,46.9,46,52,68,65,59.5,Misc. biological sciences,1,0,0
+Biology,Arts & Sciences,86,45000,83000,95.7,51.1,34,64,60,72,64.0,Biology,0,0,0
+Neuroscience,Arts & Sciences,51,46000,80000,95.6,46.9,36,62,64,65,59.5,Misc. biological sciences,1,0,0
+Biochemistry,Arts & Sciences,36,52000,100000,97.3,42.0,44,68,65,107,71.9,Biochemistry,0,0,0
+Marine Biology,Arts & Sciences,35,46000,80000,95.6,46.9,28,48,62,65,59.5,Misc. biological sciences,1,0,0
+Multidisciplinary Science,Arts & Sciences,65,46000,80000,95.6,46.9,26,62,58,65,59.5,Misc. biological sciences,1,0,0
+Computer Science,Arts & Sciences,94,87000,120000,93.0,19.1,62,86,74,148,32.7,Computer science,0,0,0
+Data Science,Arts & Sciences,54,70000,100000,94.2,26.2,60,90,74,107,51.3,Mathematics,1,0,0
+Mathematics,Arts & Sciences,28,70000,100000,94.2,26.2,34,86,71,107,51.3,Mathematics,0,0,0
+Math & Computer Science,Arts & Sciences,7,87000,120000,93.0,19.1,60,88,74,148,32.7,Computer science,1,0,0
+Physics,Arts & Sciences,24,67000,105000,93.4,29.1,36,80,69,117,67.3,Physics,0,0,0
+Chemistry,Arts & Sciences,23,50000,86000,95.7,42.8,42,68,64,78,67.5,Chemistry,0,0,0
+Earth Sciences,Arts & Sciences,22,50000,75000,96.2,31.4,42,58,64,55,45.6,Earth sciences,0,0,0
+Environmental Science,Arts & Sciences,59,50000,80000,93.7,50.5,40,66,63,65,31.9,Environmental studies,1,0,0
+Environmental Studies,Arts & Sciences,119,50000,80000,93.7,50.5,28,64,58,65,31.9,Environmental studies,0,0,0
+English,Arts & Sciences,66,48000,76000,93.9,48.5,16,68,55,57,46.2,English language,0,0,0
+History,Arts & Sciences,58,47500,80000,95.7,50.1,14,64,57,65,51.4,History,0,0,0
+Philosophy,Arts & Sciences,28,52000,80000,94.9,47.1,12,70,60,65,56.9,Philosophy,0,0,0
+Religious Studies,Arts & Sciences,2,41600,66000,96.9,47.5,14,42,57,36,46.4,Theology & religion,1,0,0
+Judaic Studies,Arts & Sciences,1,41600,66000,96.9,47.5,14,40,56,36,46.4,Theology & religion,1,0,0
+Humanities,Arts & Sciences,6,45000,75000,96.2,54.6,13,56,54,55,30.9,Liberal arts,1,0,0
+Classics,Arts & Sciences,5,48000,77000,98.4,54.0,11,44,56,59,53.1,Foreign language,1,0,0
+Comparative Literature,Arts & Sciences,10,48000,76000,93.9,48.5,13,52,53,57,46.2,English language,1,0,0
+Medieval Studies,Arts & Sciences,1,47500,80000,95.7,50.1,10,40,54,65,51.4,History,1,0,0
+Folklore & Public Culture,Arts & Sciences,5,45000,75000,96.2,54.6,14,46,55,55,30.9,Liberal arts,1,0,0
+Linguistics,Arts & Sciences,20,48000,77000,98.4,54.0,24,62,60,59,53.1,Foreign language,1,0,0
+Spanish,Arts & Sciences,27,48000,77000,98.4,54.0,26,68,60,59,53.1,Foreign language,0,0,0
+Japanese,Arts & Sciences,14,48000,77000,98.4,54.0,22,56,58,59,53.1,Foreign language,0,0,0
+Chinese,Arts & Sciences,4,48000,77000,98.4,54.0,24,60,59,59,53.1,Foreign language,0,0,0
+French,Arts & Sciences,2,48000,77000,98.4,54.0,20,54,56,59,53.1,Foreign language,0,0,0
+German,Arts & Sciences,2,48000,77000,98.4,54.0,20,54,56,59,53.1,Foreign language,0,0,0
+Italian,Arts & Sciences,1,48000,77000,98.4,54.0,18,48,55,59,53.1,Foreign language,0,0,0
+Romance Languages,Arts & Sciences,3,48000,77000,98.4,54.0,20,56,56,59,53.1,Foreign language,0,0,0
+Asian Studies,Arts & Sciences,2,52000,90000,95.1,49.6,16,52,56,86,51.2,Ethnic studies,1,0,0
+Latin American Studies,Arts & Sciences,1,52000,90000,95.1,49.6,16,54,56,86,51.2,Ethnic studies,1,0,0
+Russian & Eurasian Studies,Arts & Sciences,1,52000,90000,95.1,49.6,16,50,55,86,51.2,Ethnic studies,1,0,0
+Native American & Indigenous Studies,Arts & Sciences,3,52000,90000,95.1,49.6,22,48,58,86,51.2,Ethnic studies,0,0,0
+Ethnic Studies,Arts & Sciences,9,52000,90000,95.1,49.6,18,54,56,86,51.2,Ethnic studies,0,0,0
+"Women's, Gender & Sexuality Studies",Arts & Sciences,11,52000,90000,95.1,49.6,16,54,54,86,51.2,Ethnic studies,1,0,0
+Cinema Studies,Arts & Sciences,60,50000,80000,94.8,52.1,20,48,54,65,19.3,Mass media,1,0,0
+Theater Arts,Arts & Sciences,12,44000,75000,93.0,63.9,20,40,54,55,38.4,Performing arts,0,0,0
+Communication Disorders & Sciences,Education,39,50000,70000,97.4,39.1,66,34,72,45,53.4,Treatment therapy,1,0,0
+Educational Foundations,Education,104,45000,56000,97.4,28.1,64,44,62,16,51.7,General education,1,0,0
+Family & Human Services,Education,81,43000,60000,98.1,30.1,52,48,63,24,53.8,Social services,1,0,0
+"Planning, Public Policy & Mgmt",Design,72,55000,80000,97.8,45.5,42,72,63,65,47.0,Public policy & law,1,0,0
+Architecture,Design,65,60000,91000,93.2,25.7,58,46,68,88,40.8,Architecture,0,0,0
+Interior Architecture,Design,13,60000,91000,93.2,25.7,54,44,66,88,40.8,Architecture,1,0,0
+Landscape Architecture,Design,14,60000,91000,93.2,25.7,56,42,67,88,40.8,Architecture,1,0,0
+Environmental Design,Design,12,60000,91000,93.2,25.7,40,56,62,88,40.8,Architecture,1,0,0
+Product Design,Design,33,50000,80000,94.3,37.1,48,68,68,65,13.0,Commercial art & graphic design,1,0,0
+Art & Technology,Design,62,50000,80000,94.3,37.1,36,64,60,65,13.0,Commercial art & graphic design,1,0,0
+Art,Design,85,45000,72000,92.3,58.9,22,42,55,49,22.5,Fine arts,0,0,0
+Art History,Design,11,45000,91000,93.3,45.3,16,46,55,88,47.8,Art history,0,0,0
+Music,Music & Dance,34,44000,75000,93.0,63.9,24,38,56,55,38.4,Performing arts,1,0,0
+Music Performance,Music & Dance,11,44000,75000,93.0,63.9,26,30,54,55,38.4,Performing arts,1,0,0
+Jazz Studies,Music & Dance,7,44000,75000,93.0,63.9,24,28,54,55,38.4,Performing arts,1,0,0
+Music Composition,Music & Dance,2,44000,75000,93.0,63.9,22,32,53,55,38.4,Performing arts,1,0,0
+Music Education,Music & Dance,16,48000,60000,98.9,24.5,68,36,65,24,59.9,Misc. education,1,0,0
+Dance,Music & Dance,12,44000,75000,93.0,63.9,22,28,55,55,38.4,Performing arts,0,0,0
+Cybersecurity,Arts & Sciences,0,87000,120000,93.0,19.1,68,84,75,148,32.7,Computer science,1,1,0
+Materials Science & Tech,Arts & Sciences,0,60000,81000,97.5,22.5,50,68,70,67,54.0,Misc. physical sciences,1,1,0
+Child Behavioral Health,Education,0,45000,72000,95.0,48.3,56,44,66,49,51.9,Psychology,1,1,0
+Popular Music,Music & Dance,0,44000,75000,93.0,63.9,24,36,55,55,38.4,Performing arts,1,1,0
+Computer Engineering,Not offered at UO,0,90000,131000,92.2,15.8,60,82,76,171,39.4,Computer Engineering,0,0,1
+Chemical Engineering,Not offered at UO,0,85000,135000,95.3,17.9,56,74,74,179,48.1,Chemical Engineering,0,0,1
+Aerospace Engineering,Not offered at UO,0,85000,130000,97.8,14.7,54,58,74,169,45.5,Aerospace Engineering,0,0,1
+Electrical Engineering,Not offered at UO,0,82000,123000,96.8,21.1,62,76,75,154,47.7,Electrical Engineering,0,0,1
+Mechanical Engineering,Not offered at UO,0,80000,120000,95.6,20.1,60,78,75,148,39.1,Mechanical Engineering,0,0,1
+Industrial Engineering,Not offered at UO,0,83000,100000,95.8,31.7,52,84,74,107,40.6,Industrial Engineering,0,0,1
+Civil Engineering,Not offered at UO,0,75000,115000,97.7,15.6,66,56,74,138,37.1,Civil Engineering,0,0,1
+Construction Services,Not offered at UO,0,75000,120000,97.8,17.9,64,60,73,148,12.2,Construction Services,0,0,1
+Nursing,Not offered at UO,0,70000,87000,97.9,12.8,84,38,73,80,30.3,Nursing,0,0,1
