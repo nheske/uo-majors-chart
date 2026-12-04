@@ -19,7 +19,11 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"DejaVu Sans","Verdana",system-ui,-apple-system,sans-serif}
   .wrap{max-width:1500px;margin:0 auto;padding:26px 32px 42px}
+  .head-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
   h1{font-size:42px;margin:0;letter-spacing:-.5px;font-weight:800;line-height:1.1}
+  .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+  .nav-link{font-size:12.5px;color:var(--ink2);text-decoration:none;padding:5px 10px;border:1px solid #d5cfc0;border-radius:7px;background:var(--card)}
+  .nav-link:hover{border-color:var(--ink2);color:var(--ink)}
   .sub{color:var(--ink2);font-size:15px;margin:6px 0 0;line-height:1.45}
   .rule{width:110px;height:3px;background:var(--accent);margin:14px 0 12px;border-radius:2px}
 
@@ -133,7 +137,16 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>University of Oregon majors</h1>
+  <div class="head-row">
+    <h1>University of Oregon majors</h1>
+    <div class="nav-links">
+      <a class="nav-link" href="all.html">Compare all 4</a>
+      <a class="nav-link" href="sdsu.html">SDSU</a>
+      <a class="nav-link" href="arizona.html">Arizona</a>
+      <a class="nav-link" href="calpoly-slo.html">Cal Poly SLO</a>
+      <a class="nav-link" href="uo-metrics.html">UO 6-Metric Explorer</a>
+    </div>
+  </div>
   <p class="sub" id="subtitle"></p>
   <div class="rule"></div>
 
@@ -303,14 +316,14 @@ const RAW = [
  ["Child Behavioral Health",0,45000,72000,51.9,48.3,84,"Human / Clinical","Psychology",1,62,"Education",1,0],
  ["Popular Music",0,44000,75000,38.4,63.9,48,"Mixed / Strategy & Interpretation","Performing arts",1,22,"Music & Dance",1,0],
  // Major national degrees NOT offered at UO (exact Feb 2026 NY Fed benchmarks)
- ["Computer Engineering",0,90000,131000,39.4,15.8,88,"Physical + Problem Solving","Computer Engineering",0,90,"Not offered at UO",0,1],
- ["Chemical Engineering",0,85000,135000,48.1,17.9,90,"Physical + Problem Solving","Chemical Engineering",0,92,"Not offered at UO",0,1],
- ["Aerospace Engineering",0,85000,130000,45.5,14.7,90,"Physical + Problem Solving","Aerospace Engineering",0,90,"Not offered at UO",0,1],
- ["Electrical Engineering",0,82000,123000,47.7,21.1,92,"Physical + Problem Solving","Electrical Engineering",0,94,"Not offered at UO",0,1],
- ["Mechanical Engineering",0,80000,120000,39.1,20.1,91,"Physical + Problem Solving","Mechanical Engineering",0,92,"Not offered at UO",0,1],
- ["Industrial Engineering",0,83000,100000,40.6,31.7,85,"Physical + Problem Solving","Industrial Engineering",0,89,"Not offered at UO",0,1],
- ["Civil Engineering",0,75000,115000,37.1,15.6,94,"Physical + Problem Solving","Civil Engineering",0,94,"Not offered at UO",0,1],
- ["Construction Services",0,75000,120000,12.2,17.9,92,"Physical + Problem Solving","Construction Services",0,93,"Not offered at UO",0,1],
+ ["Computer Engineering",0,90000,131000,39.4,15.8,88,"Physical + Problem Solving","Computer engineering",0,90,"Not offered at UO",0,1],
+ ["Chemical Engineering",0,85000,135000,48.1,17.9,90,"Physical + Problem Solving","Chemical engineering",0,92,"Not offered at UO",0,1],
+ ["Aerospace Engineering",0,85000,130000,45.5,14.7,90,"Physical + Problem Solving","Aerospace engineering",0,90,"Not offered at UO",0,1],
+ ["Electrical Engineering",0,82000,123000,47.7,21.1,92,"Physical + Problem Solving","Electrical engineering",0,94,"Not offered at UO",0,1],
+ ["Mechanical Engineering",0,80000,120000,39.1,20.1,91,"Physical + Problem Solving","Mechanical engineering",0,92,"Not offered at UO",0,1],
+ ["Industrial Engineering",0,83000,100000,40.6,31.7,85,"Physical + Problem Solving","Industrial engineering",0,89,"Not offered at UO",0,1],
+ ["Civil Engineering",0,75000,115000,37.1,15.6,94,"Physical + Problem Solving","Civil engineering",0,94,"Not offered at UO",0,1],
+ ["Construction Services",0,75000,120000,12.2,17.9,92,"Physical + Problem Solving","Construction services",0,93,"Not offered at UO",0,1],
  ["Nursing",0,70000,87000,30.3,12.8,95,"Human / Clinical","Nursing",0,96,"Not offered at UO",0,1],
 ];
 

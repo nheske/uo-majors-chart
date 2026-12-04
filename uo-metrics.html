@@ -170,8 +170,11 @@
   <div class="head-row">
     <h1>University of Oregon — 6 Ways to Measure "Usefulness"</h1>
     <div class="nav-links">
-      <a class="nav-link" href="index.html">← Main UO chart</a>
-      <a class="nav-link" href="all.html">4-University Compare</a>
+      <a class="nav-link" href="all.html">Compare all 4</a>
+      <a class="nav-link" href="index.html">Oregon</a>
+      <a class="nav-link" href="sdsu.html">SDSU</a>
+      <a class="nav-link" href="arizona.html">Arizona</a>
+      <a class="nav-link" href="calpoly-slo.html">Cal Poly SLO</a>
     </div>
   </div>
   <p class="sub" id="subtitle"></p>
@@ -341,14 +344,14 @@ const RAW = [
  ["Materials Science & Tech", 0, 60000, 81000, 97.5, 22.5, 50, 68, 70, 67, 54.0, "Misc. physical sciences", 1, "Arts & Sciences", 1, 0],
  ["Child Behavioral Health", 0, 45000, 72000, 95.0, 48.3, 56, 44, 66, 49, 51.9, "Psychology", 1, "Education", 1, 0],
  ["Popular Music", 0, 44000, 75000, 93.0, 63.9, 24, 36, 55, 55, 38.4, "Performing arts", 1, "Music & Dance", 1, 0],
- ["Computer Engineering", 0, 90000, 131000, 92.2, 15.8, 60, 82, 76, 171, 39.4, "Computer Engineering", 0, "Not offered at UO", 0, 1],
- ["Chemical Engineering", 0, 85000, 135000, 95.3, 17.9, 56, 74, 74, 179, 48.1, "Chemical Engineering", 0, "Not offered at UO", 0, 1],
- ["Aerospace Engineering", 0, 85000, 130000, 97.8, 14.7, 54, 58, 74, 169, 45.5, "Aerospace Engineering", 0, "Not offered at UO", 0, 1],
- ["Electrical Engineering", 0, 82000, 123000, 96.8, 21.1, 62, 76, 75, 154, 47.7, "Electrical Engineering", 0, "Not offered at UO", 0, 1],
- ["Mechanical Engineering", 0, 80000, 120000, 95.6, 20.1, 60, 78, 75, 148, 39.1, "Mechanical Engineering", 0, "Not offered at UO", 0, 1],
- ["Industrial Engineering", 0, 83000, 100000, 95.8, 31.7, 52, 84, 74, 107, 40.6, "Industrial Engineering", 0, "Not offered at UO", 0, 1],
- ["Civil Engineering", 0, 75000, 115000, 97.7, 15.6, 66, 56, 74, 138, 37.1, "Civil Engineering", 0, "Not offered at UO", 0, 1],
- ["Construction Services", 0, 75000, 120000, 97.8, 17.9, 64, 60, 73, 148, 12.2, "Construction Services", 0, "Not offered at UO", 0, 1],
+ ["Computer Engineering", 0, 90000, 131000, 92.2, 15.8, 60, 82, 76, 171, 39.4, "Computer engineering", 0, "Not offered at UO", 0, 1],
+ ["Chemical Engineering", 0, 85000, 135000, 95.3, 17.9, 56, 74, 74, 179, 48.1, "Chemical engineering", 0, "Not offered at UO", 0, 1],
+ ["Aerospace Engineering", 0, 85000, 130000, 97.8, 14.7, 54, 58, 74, 169, 45.5, "Aerospace engineering", 0, "Not offered at UO", 0, 1],
+ ["Electrical Engineering", 0, 82000, 123000, 96.8, 21.1, 62, 76, 75, 154, 47.7, "Electrical engineering", 0, "Not offered at UO", 0, 1],
+ ["Mechanical Engineering", 0, 80000, 120000, 95.6, 20.1, 60, 78, 75, 148, 39.1, "Mechanical engineering", 0, "Not offered at UO", 0, 1],
+ ["Industrial Engineering", 0, 83000, 100000, 95.8, 31.7, 52, 84, 74, 107, 40.6, "Industrial engineering", 0, "Not offered at UO", 0, 1],
+ ["Civil Engineering", 0, 75000, 115000, 97.7, 15.6, 66, 56, 74, 138, 37.1, "Civil engineering", 0, "Not offered at UO", 0, 1],
+ ["Construction Services", 0, 75000, 120000, 97.8, 17.9, 64, 60, 73, 148, 12.2, "Construction services", 0, "Not offered at UO", 0, 1],
  ["Nursing", 0, 70000, 87000, 97.9, 12.8, 84, 38, 73, 80, 30.3, "Nursing", 0, "Not offered at UO", 0, 1]
 ];
 
@@ -621,6 +624,7 @@ function renderLegend(){
   bBtn.addEventListener('click',()=>{
     state.showBench = !state.showBench;
     if(!state.showBench && state.pinned && state.pinned.notAtUO){ state.pinned=null; hideTip(); }
+    syncUrl();
     renderLegend();
     renderChart();
     renderTable();

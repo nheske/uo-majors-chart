@@ -21,6 +21,7 @@
   .wrap{max-width:1500px;margin:0 auto;padding:26px 32px 42px}
   .head-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
   h1{font-size:42px;margin:0;letter-spacing:-.5px;font-weight:800;line-height:1.1}
+  .nav-links{display:flex;gap:8px;flex-wrap:wrap}
   .nav-link{font-size:12.5px;color:var(--ink2);text-decoration:none;padding:5px 10px;border:1px solid #d5cfc0;border-radius:7px;background:var(--card)}
   .nav-link:hover{border-color:var(--ink2);color:var(--ink)}
   .sub{color:var(--ink2);font-size:15px;margin:6px 0 0;line-height:1.45}
@@ -134,7 +135,13 @@
 <div class="wrap">
   <div class="head-row">
     <h1>San Diego State University majors</h1>
-    <a class="nav-link" href="index.html">← View University of Oregon</a>
+    <div class="nav-links">
+      <a class="nav-link" href="all.html">Compare all 4</a>
+      <a class="nav-link" href="index.html">Oregon</a>
+      <a class="nav-link" href="arizona.html">Arizona</a>
+      <a class="nav-link" href="calpoly-slo.html">Cal Poly SLO</a>
+      <a class="nav-link" href="uo-metrics.html">UO 6-Metric Explorer</a>
+    </div>
   </div>
   <p class="sub" id="subtitle"></p>
   <div class="rule"></div>
@@ -242,7 +249,7 @@ const RAW = [
  ["Environmental Science",33,50000,80000,31.9,50.5,78,"Physical + Problem Solving","Environmental studies",1,58,"Sciences",0,0],
  ["Microbiology",29,46000,80000,59.5,46.9,80,"Physical + Problem Solving","Misc. biological sciences",1,68,"Sciences",0,0],
  ["Mathematics",27,70000,100000,51.3,26.2,82,"AI-Augmented Problem Solving","Mathematics",0,80,"Sciences",0,0],
- ["Statistics",22,70000,100000,51.3,26.2,82,"AI-Augmented Problem Solving","Mathematics",1,82,"Sciences",0,0],
+ ["Statistics",22,70000,100000,51.3,26.2,83,"AI-Augmented Problem Solving","Mathematics",1,82,"Sciences",0,0],
  ["Applied Mathematics",20,70000,100000,51.3,26.2,83,"AI-Augmented Problem Solving","Mathematics",1,82,"Sciences",0,0],
  ["Physics",20,67000,105000,67.3,29.1,83,"Physical + Problem Solving","Physics",0,76,"Sciences",0,0],
  ["Astronomy",6,67000,105000,67.3,29.1,78,"Physical + Problem Solving","Physics",1,66,"Sciences",0,0],
@@ -305,8 +312,8 @@ const RAW = [
  ["Liberal Studies",260,45000,75000,30.9,54.6,76,"Human / Clinical","Liberal arts",0,58,"Education",0,0],
  ["Child & Family Development",141,45000,52000,43.8,22.3,82,"Human / Clinical","Early childhood education",0,64,"Education",0,0],
  // Notable national degrees NOT offered as bachelor's majors at SDSU
- ["Chemical Engineering",0,85000,135000,48.1,17.9,90,"Physical + Problem Solving","Chemical Engineering",0,92,"Not offered at SDSU",0,1],
- ["Industrial Engineering",0,83000,100000,40.6,31.7,85,"Physical + Problem Solving","Industrial Engineering",0,89,"Not offered at SDSU",0,1],
+ ["Chemical Engineering",0,85000,135000,48.1,17.9,90,"Physical + Problem Solving","Chemical engineering",0,92,"Not offered at SDSU",0,1],
+ ["Industrial Engineering",0,83000,100000,40.6,31.7,85,"Physical + Problem Solving","Industrial engineering",0,89,"Not offered at SDSU",0,1],
  ["Architecture",0,60000,91000,40.8,25.7,82,"Physical + Problem Solving","Architecture",0,74,"Not offered at SDSU",0,1],
 ];
 
